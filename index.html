@@ -247,7 +247,10 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     var selo = function (x) { if (central(x)) return '<span class="st meio"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.13em;margin-right:.35em"><path fill="currentColor" d="M12 2 1 21h22L12 2zm1 16h-2v-2h2v2zm0-4h-2V9h2v5z"/></svg>Fechado pela central<small>Relatado problema</small></span>';
       return '<span class="st ' + cor(x) + '">' + rotulo(x) + (x.motivo ? '<small>' + esc(x.motivo) + '</small>' : '') + '</span>'; };
     var porFim = feitos.slice().sort(function (a, b) { return op(b.fim).localeCompare(op(a.fim)); });
-    var u = porFim[0];
+    /* havendo deslocamento em aberto, o destaque é dele (o mais recente), não do último encerrado */
+    var ab = andamento.slice().sort(function (a, b) { return op(b.alarme).localeCompare(op(a.alarme)); })[0];
+    var u = ab || porFim[0];
+    var passados = function (x) { var d = new Date(D.dia + 'T' + x.alarme + ':00'); if (x.alarme < '07:00') d.setDate(d.getDate() + 1); return Math.max(0, Math.floor((Date.now() - d) / 60000)); };
     calmoDesde = desdeQuando();
     if (calmoDesde) {
       var ua = L.filter(function (x) { return !central(x); }).sort(function (a, b) { return op(b.alarme).localeCompare(op(a.alarme)); })[0];
@@ -257,9 +260,9 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     else {
       var p = function (nome, h, antes) { return '<div class="passo ' + (h ? 'ok' : '') + '">' + nome + '<b>' + (h || '—') + (h && antes ? '<small>+' + dur(antes, h) + ' min</small>' : '') + '</b></div>'; };
       var junto = u.saiu && u.chegou && u.saiu === u.chegou;
-      $('#ult').innerHTML = '<div class="ult ' + cor(u) + '"><div style="min-width:0"><div class="lb">Último deslocamento · alarme às ' + u.alarme + '</div><h2>' + esc(u.cliente) + '</h2><div class="z">' + esc((u.zonas || [u.zona]).join(' · ')) + '</div>' +
-        '<div class="ag ' + (quem(u) ? '' : 'nao') + '">' + (quem(u) ? 'Agente: ' + esc(quem(u)) + ' · ' + esc(u.veic) : esc(u.veic) + (D.demo ? '' : ' · agente não registrado (sem checklist)')) + '</div></div>' +
-        '<div class="t"><b>' + dur(u.enviado, u.fim) + ' min</b><span class="cap">do envio até encerrar</span>' + selo(u) + '</div>' +
+      $('#ult').innerHTML = '<div class="ult ' + cor(u) + '"><div style="min-width:0"><div class="lb">' + (ab ? 'Em andamento agora' + (andamento.length > 1 ? ' (' + andamento.length + ' em aberto)' : '') : 'Último deslocamento') + ' · alarme às ' + u.alarme + '</div><h2>' + esc(u.cliente) + '</h2><div class="z">' + esc((u.zonas || [u.zona]).join(' · ')) + '</div>' +
+        '<div class="ag ' + (quem(u) ? '' : 'nao') + '">' + (quem(u) ? 'Agente: ' + esc(quem(u)) + ' · ' + esc(u.veic) : esc(u.veic) + (D.demo || ab ? '' : ' · agente não registrado (sem checklist)')) + '</div></div>' +
+        '<div class="t"><b>' + (ab ? passados(u) : dur(u.enviado, u.fim)) + ' min</b><span class="cap">' + (ab ? 'desde o alarme' : 'do envio até encerrar') + '</span>' + selo(u) + '</div>' +
         '<div class="passos">' + p('Enviado', u.enviado) + p('Saiu', u.saiu, u.enviado) + p('Chegou', u.chegou, u.saiu || u.enviado) + p('Encerrou', u.fim, u.chegou || u.saiu || u.enviado) + '</div>' +
         (junto ? '<div class="nota">"Deslocamento" e "No local" foram marcados no mesmo minuto</div>' : '') + '</div>';
     }
@@ -334,7 +337,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
       .catch(function (e) { console.error(e); sinal(); });
   }
   var passo = 0;
-  function rola() { if (estreito()) return; var trk = $('#trk'), n = trk.children.length, cabe = Math.floor($('#vp').offsetHeight / 66); if (n <= cabe) { trk.style.transform = ''; return; } passo = passo + 1 > n - cabe ? 0 : passo + 1; trk.style.transform = 'translateY(' + (-passo * 66) + 'px)'; }
+  function rola() { if (estreito()) return; var trk = $('#trk'), n = trk.children.length, cabe = Math.floor($('#vp').offsetHeight / 66); if (n <= cabe || (D && D.lista.some(function (x) { return !x.fim; }))) { passo = 0; trk.style.transform = ''; return; } passo = passo + 1 > n - cabe ? 0 : passo + 1; trk.style.transform = 'translateY(' + (-passo * 66) + 'px)'; }
   /* Modo Teste do Sowill: some sozinho quando passa a hora prevista de término */
   function pintaTeste() {
     var el = $('#mteste'), t = Date.now(), L = ((D && D.teste) || []).filter(function (x) { return new Date(x.fim) > t; })
