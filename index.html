@@ -203,13 +203,13 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
   setInterval(function () { osI++; aviso(); }, 8000);
   function pinta() {
     var L = D.lista, andamento = L.filter(function (x) { return !x.fim; }), feitos = L.filter(function (x) { return x.fim; }).reverse();
-    var central = function (x) { return !!x.fim && x.st === 'sem' && x.motivo === 'fechado pela central'; };
+    var central = function (x) { return !!x.fim && (!!x.central || x.motivo === 'fechado pela central'); };
     var cen = feitos.filter(central).length;
-    var sem = feitos.filter(function (x) { return x.st === 'sem' && !central(x); }).length, comp = feitos.filter(function (x) { return x.st === 'ok'; });
+    var sem = feitos.filter(function (x) { return x.st === 'sem' && !central(x); }).length, comp = feitos.filter(function (x) { return x.st === 'ok' && !central(x); });
     var total = media(comp.map(function (x) { return dur(x.enviado, x.fim); }));
     var m = D.mes, tile = function (lb, v, cap, cls) { return '<div class="tile ' + (cls || '') + '"><div class="lb">' + lb + '</div><b>' + v + '</b><div class="cap">' + cap + '</div></div>'; };
     $('#tiles').innerHTML = tile(D.demo || D.dia === new Date(Date.now() - 7 * 3600000).toLocaleDateString('sv') ? 'Hoje desde as 7h' : 'Dia ' + D.dia.slice(8) + '/' + D.dia.slice(5, 7) + ' desde as 7h', L.length + '<small>desloc.</small>', comp.length + (comp.length === 1 ? ' comprovado · ' : ' comprovados · ') + andamento.length + ' em aberto') +
-      tile('Sem comprovação', sem, (sem ? 'confira na lista abaixo' : 'continuem assim') + (cen ? ' · ' + cen + ' fechado' + (cen === 1 ? '' : 's') + ' pela central' : ''), sem ? 'bad' : '') +
+      tile('Sem comprovação', sem + cen, cen ? sem + ' do atendimento · ' + cen + ' fechado' + (cen === 1 ? '' : 's') + ' pela central' : sem ? 'confira na lista abaixo' : 'continuem assim', sem + cen ? 'bad' : '') +
       tile('Até encerrar', total == null ? '—' : total + '<small>min</small>', 'média do envio até o fim') +
       tile('Meta diária revisada', (m.maxDia == null ? '—' : m.maxDia) + '<small>por dia</small>', (D.demo ? 'limite para fechar o mês em ' + m.meta : 'hoje já foram ' + L.length + ' · fecha o mês em ' + m.meta), !D.demo && m.maxDia != null && L.length > m.maxDia ? 'bad' : 'alvo') +
       '<div class="tile"><div class="lb">Mês · meta de ' + m.meta.toLocaleString('pt-BR') + ' deslocamentos</div><b style="color:var(' + (m.previsao > m.meta ? '--bad' : '--good') + ')">' + m.previsao.toLocaleString('pt-BR') + '<small>previstos</small></b><div class="barra"><i style="width:' + Math.min(100, (m.soma + (D.demo ? 0 : L.length)) / m.meta * 100) + '%;background:var(--blue)"></i></div><div class="cap">' + (D.demo ? m.soma + ' até agora' : (m.soma + L.length) + ' até agora (' + m.soma + ' até ontem + ' + L.length + ' hoje)') + '</div></div>';
