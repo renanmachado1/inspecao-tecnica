@@ -152,6 +152,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     <div class="col">
       <div class="box" id="motosbox" hidden><div class="lb">Motos · próxima troca de óleo</div><div id="motos"></div></div>
       <div class="box tend" id="tendbox" hidden><div class="lb">Tendência · deslocamentos por dia</div><div id="tend"></div></div>
+      <div class="box tend" id="horabox" hidden><div class="lb">Por horário · hoje x normal</div><div id="hora"></div></div>
       <div class="box rep"><div class="lb">Locais que repetiram hoje</div><div id="rep"></div></div>
     </div>
   </div>
@@ -225,6 +226,71 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
       });
     });
   }
+  /* por horário: quanto costuma ter em cada hora, para saber se o dia está calmo ou puxado (pedido do usuário em 08/12/2026) */
+  var BASE_CIF = 'mUwT8eB6j+lS8q7BZjn5tMTbWmtuwQc0kYC/qj94lbYKGXLjFVbABSF5pIYzbxqIaOVm4SSklJahxsGaSecyV+T72TKqHDBlLkEf/iiQCXkwxnX+t080da1jfU+lz+uYADkqQSeek4kSB3bmsAWSPkT+8XFUvCM2FsnE62yQTIJkwZREH0w45NoVoTV8Mp8NBBKIHXhTyPBZzlDDKCfQSWUuc0ZuvHGsWUJyl0cBoVXnylP5Lwypy7ASCQE8F5Xc78/d3OEvLjNSNliJ+WkDzpHJsx5zugkghNaO3TuWgpfFakG9SXlY7i8fCvDyE1v4gUFBQOBdo2l0GbfqeQHFwgfhKLvN4uTv1nLkd20m+cmzfzrEVNz6Q56Y5jRCKaOKZxUJZ4hIpArPFtjN8ZHKHfpLPqQ7Ka4I0J0AlZHBF5hwuZINviaP//RyyfOSTY/Te44BJSNUrPXwaFPhidQKM2jUHYFFuAeeFo5EPx0AXcjsnuN6jTcP42Ply3ROr+/9rSa3MbdJMFAeMGLVae9frAvQP49FFkf/9bDTw4M6BRMWkGJs3EqLZyExLidMDeug4IzwLLTZzVpYhIidVzZ/3wKfTI99G2JwfSePblHy920iEGSgEYE=', BASE = null;
+  if (typeof CHAVE !== 'undefined' && CHAVE && window.crypto && crypto.subtle) (function () {
+    var b = Uint8Array.from(atob(BASE_CIF), function (x) { return x.charCodeAt(0); });
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(CHAVE))
+      .then(function (h) { return crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['decrypt']); })
+      .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)); })
+      .then(function (t) { BASE = JSON.parse(new TextDecoder().decode(t)); if (D) pinta(); })
+      .catch(function (e) { console.error(e); });
+  })();
+  /* dias que esta tela acompanhou até perto das 07h entram na média sozinhos */
+  function diasVistos() {
+    var v = {};
+    try {
+      v = JSON.parse(localStorage.getItem('porHora') || '{}');
+      if (D.dia && D.lidoEm) {
+        var c = []; for (var h = 0; h < 24; h++) c[h] = 0;
+        D.lista.forEach(function (x) { c[+x.alarme.slice(0, 2)]++; });
+        v[D.dia] = { c: c, ate: D.lidoEm };
+        Object.keys(v).sort().slice(0, -35).forEach(function (k) { delete v[k]; });
+        localStorage.setItem('porHora', JSON.stringify(v));
+      }
+    } catch (e) {}
+    return v;
+  }
+  var temHora = false;
+  function alterna() {
+    var hora = temHora && Math.floor(Date.now() / 20000) % 2 === 1;
+    $('#horabox').hidden = !hora; if (D) $('#tendbox').hidden = hora;
+  }
+  function horario() {
+    temHora = false; if (!BASE || D.demo) return;
+    var vistos = diasVistos(), base = {};
+    Object.keys(BASE).forEach(function (k) { base[k] = BASE[k]; });
+    Object.keys(vistos).forEach(function (k) { if (k < D.dia && !base[k] && new Date(vistos[k].ate) - new Date(k + 'T06:30:00-03:00') >= 864e5) base[k] = vistos[k].c; });
+    var dias = Object.keys(base).filter(function (k) { return k < D.dia; }).sort().slice(-30); if (!dias.length) return;
+    var normal = [], hoje = [];
+    for (var h = 0; h < 24; h++) { normal[h] = dias.reduce(function (a, k) { return a + base[k][h]; }, 0) / dias.length; hoje[h] = 0; }
+    D.lista.forEach(function (x) { hoje[+x.alarme.slice(0, 2)]++; });
+    var ordem = []; for (var i = 0; i < 24; i++) ordem.push((7 + i) % 24);
+    var agoraH = +D.lido.slice(0, 2), pos = ordem.indexOf(agoraH), parte = +D.lido.slice(3, 5) / 60;
+    var esperado = ordem.slice(0, pos).reduce(function (a, h) { return a + normal[h]; }, 0) + parte * normal[agoraH];
+    var n = D.lista.length, dif = n - esperado;
+    var ritmo = dif <= -2 && n < esperado * .8 ? ['▼ calmo', '--good'] : dif >= 2 && n > esperado * 1.2 ? ['▲ puxado', '--bad'] : ['► normal', '--muted'];
+    var num = function (v) { return v.toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 }); };
+    var W = 408, H = 150, chao = H - 20, vao = W / 24, teto = Math.max.apply(null, normal.concat(hoje, [1])), alt = function (v) { return v / teto * (chao - 14); };
+    var txt = function (t, x, y, cor) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + cor + '">' + t + '</text>'; };
+    var svg = '';
+    ordem.forEach(function (h, i) {
+      var x = i * vao, meio = x + vao / 2, a = alt(normal[h]), b = alt(hoje[h]);
+      svg += '<g><title>' + h + 'h: normal ' + num(normal[h]) + (i <= pos ? ', hoje ' + hoje[h] : '') + '</title>';
+      if (i === pos) svg += '<rect x="' + x + '" y="0" width="' + vao + '" height="' + chao + '" fill="var(--ink)" fill-opacity=".08"/>';
+      svg += '<rect x="' + (x + 1.5) + '" y="' + (chao - a) + '" width="' + (vao - 3) + '" height="' + a + '" rx="2" fill="var(--muted)" fill-opacity=".4"/>';
+      if (hoje[h]) svg += '<rect x="' + (meio - 4) + '" y="' + (chao - b) + '" width="8" height="' + b + '" rx="2" fill="' + (hoje[h] > Math.ceil(normal[h]) ? '#d99a4e' : '#4a8fd9') + '"/>' + txt(hoje[h], meio, chao - Math.max(a, b) - 3, 'var(--ink)');
+      svg += '</g>';
+      if (i === pos) svg += txt('agora', meio, H - 4, 'var(--ink)');
+      else if ([7, 12, 18, 0, 6].indexOf(h) >= 0 && Math.abs(i - pos) > 1) svg += txt(h + 'h', meio, H - 4, 'var(--muted)');
+    });
+    temHora = true;
+    var cap = document.querySelector('#tiles .tile .cap');
+    if (cap) cap.insertAdjacentHTML('beforeend', '<br><span style="font-weight:800;color:var(' + ritmo[1] + ')">' + ritmo[0] + '</span> · normal até agora: ' + Math.round(esperado));
+    $('#hora').innerHTML = '<div class="tres"><b>' + n + '</b>até agora · normal ' + Math.round(esperado) + '<em style="color:var(' + ritmo[1] + ')">' + ritmo[0] + '</em></div>' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Deslocamentos por horário, hoje comparado ao normal">' + svg + '</svg>' +
+      '<div class="tleg"><span><i style="background:var(--muted);opacity:.5"></i>normal (' + dias.length + ' dias)</span><span><i style="background:#4a8fd9"></i>hoje</span><span>das ' + agoraH + 'h às ' + ((agoraH + 1) % 24) + 'h costuma ter ' + num(normal[agoraH]) + '</span></div>';
+  }
   function pinta() {
     semTestes();
     var L = D.lista, andamento = L.filter(function (x) { return !x.fim; }), feitos = L.filter(function (x) { return x.fim; }).reverse();
@@ -279,7 +345,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     var M = D.motos || [], km = function (n) { return n.toLocaleString('pt-BR'); };
     $('#motosbox').hidden = !M.length;
     $('#motos').innerHTML = M.map(function (m) { var p = m.trocaEm.split('-'), t = m.trocaKm; return '<div class="mt"><span><b>' + esc(m.placa) + '</b><small>trocado ' + p[2] + '/' + p[1] + ' · ' + km(t) + ' km</small></span><strong>' + km(t + 1000) + '<small>pode de ' + km(t + 900) + ' a ' + km(t + 1100) + '</small></strong></div>'; }).join('');
-    sinal(); tendencia(); cabem();
+    sinal(); tendencia(); horario(); alterna(); cabem();
     if (D.demo) { $('#demo').hidden = false; $('#demo').textContent = D.demo.rotulo; }
   }
   /* sinal verde: só pisca se a última atualização é recente */
@@ -357,7 +423,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
   function ajusta() { var v = $('#vp'); v.style.flex = ''; v.style.height = ''; if (estreito()) return; var h = Math.floor(v.offsetHeight / 66) * 66; v.style.flex = 'none'; v.style.height = h + 'px'; }
   ajusta(); if (document.fonts) document.fonts.ready.then(ajusta); setInterval(ajusta, 30000);
   carrega(); setInterval(carrega, 60000);
-  setInterval(relogio, 1000); setInterval(cron, 1000); setInterval(function () { if (D) pinta(); }, 30000); setInterval(rola, 3500);
+  setInterval(relogio, 1000); setInterval(alterna, 1000); setInterval(cron, 1000); setInterval(function () { if (D) pinta(); }, 30000); setInterval(rola, 3500);
   document.addEventListener('dblclick', function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); });
 })();
 </script>
