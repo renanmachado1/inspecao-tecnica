@@ -13,6 +13,12 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: Inter, "Segoe UI", Arial, sans-serif; color-scheme: dark; font-variant-numeric: tabular-nums; }
 #stage { position: fixed; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(var(--sc, 1)); display: flex; flex-direction: column; gap: 18px; padding: 24px 32px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.mteste { display: flex; align-items: center; gap: 18px; margin: -6px 0; padding: 6px 20px; min-width: 0; background: rgba(255,180,58,.14); border: 1px solid var(--warn); border-radius: 12px; }
+.mteste b { font-size: 16px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--warn); flex: none; }
+.mteste ul { list-style: none; margin: 0; padding: 0; min-width: 0; }
+.mteste li { display: flex; gap: 14px; font-size: 21px; font-weight: 600; white-space: nowrap; }
+.mteste li span { overflow: hidden; text-overflow: ellipsis; max-width: 480px; }
+.mteste li em { font-style: normal; font-weight: 800; color: var(--warn); }
 header h1 { margin: 0; font-size: 42px; font-weight: 800; letter-spacing: -.02em; }
 header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin-left: 16px; letter-spacing: 0; }
 .dir { display: flex; align-items: center; gap: 28px; font-size: 20px; color: var(--muted); font-weight: 600; }
@@ -129,6 +135,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
 <div id="stage">
   <header>
     <h1>Inspeção Técnica<small>Cindapa Uruguaiana</small></h1>
+    <div class="mteste" id="mteste" hidden></div>
     <div class="dir"><span class="demo" id="demo" hidden></span><span class="online" id="online"><i></i><span id="lido">Carregando…</span></span><span id="clock"></span></div>
   </header>
   <div class="tiles" id="tiles"></div>
@@ -300,7 +307,17 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
   }
   var passo = 0;
   function rola() { if (estreito()) return; var trk = $('#trk'), n = trk.children.length, cabe = Math.floor($('#vp').offsetHeight / 66); if (n <= cabe) { trk.style.transform = ''; return; } passo = passo + 1 > n - cabe ? 0 : passo + 1; trk.style.transform = 'translateY(' + (-passo * 66) + 'px)'; }
-  function relogio() { $('#clock').textContent = agora(); }
+  /* Modo Teste do Sowill: some sozinho quando passa a hora prevista de término */
+  function pintaTeste() {
+    var el = $('#mteste'), t = Date.now(), L = ((D && D.teste) || []).filter(function (x) { return new Date(x.fim) > t; })
+      .sort(function (a, b) { return new Date(a.fim) - new Date(b.fim); });
+    el.hidden = !L.length; if (!L.length) return;
+    var h = '<b>Modo teste</b><ul>' + L.slice(0, 3).map(function (x) { var f = new Date(x.fim);
+      return '<li><span>' + esc(x.cliente) + '</span><em>até ' + pad(f.getHours()) + ':' + pad(f.getMinutes()) + '</em></li>'; }).join('') +
+      (L.length > 3 ? '<li>+ ' + (L.length - 3) + ' em teste</li>' : '') + '</ul>';
+    if (el.innerHTML !== h) el.innerHTML = h;
+  }
+  function relogio() { $('#clock').textContent = agora(); pintaTeste(); }
   /* o quadro de locais mostra só linhas inteiras */
   function cabem() { var c = $('.box.rep'); if (estreito()) return; var l = c.querySelectorAll('.rp'); for (var i = l.length - 1; i > 0 && c.scrollHeight > c.clientHeight; i--) l[i].remove(); }
   function fit() { $('#stage').style.setProperty('--sc', Math.min(innerWidth / 1920, innerHeight / 1080)); }
