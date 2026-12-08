@@ -175,13 +175,14 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
   var op = function (h) { return h < '07:00' ? '1' + h : '0' + h; };
   var osLista = [], osI = 0;
   var LIMITE = 8; /* minutos sem atualização para considerar a tela parada */
-  /* 30 minutos sem acionamentos: cronômetro no lugar do último deslocamento (pedido do usuário em 07/12/2026) */
+  /* 30 minutos sem deslocamentos (o fechado pela central não conta aqui): cronômetro no lugar do último deslocamento (pedido do usuário em 07/12/2026) */
   var calmoDesde = null;
+  var central = function (x) { return !!x.fim && (!!x.central || x.motivo === 'fechado pela central'); };
   var extenso = function (m) { var h = Math.floor(m / 60), r = Math.round(m % 60); return (h ? h + (h === 1 ? ' hora' : ' horas') + (r ? ' e ' : '') : '') + (r || !h ? r + (r === 1 ? ' minuto' : ' minutos') : ''); };
   function desdeQuando() {
     if (D.demo || D.lista.some(function (x) { return !x.fim; })) return null;
     if (!((Date.now() - new Date(D.lidoEm)) / 60000 < LIMITE) || D.dia !== new Date(Date.now() - 7 * 3600000).toLocaleDateString('sv')) return null;
-    var al = D.lista.map(function (x) { return x.alarme; }).sort(function (a, b) { return op(b).localeCompare(op(a)); })[0] || '07:00';
+    var al = D.lista.filter(function (x) { return !central(x); }).map(function (x) { return x.alarme; }).sort(function (a, b) { return op(b).localeCompare(op(a)); })[0] || '07:00';
     var d = new Date(D.dia + 'T' + al + ':00'); if (al < '07:00') d.setDate(d.getDate() + 1);
     return Date.now() - d >= 30 * 60000 ? d : null;
   }
@@ -191,7 +192,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     el.innerHTML = (h ? n(h, h === 1 ? 'hora' : 'horas') : '') + n(pad(m), 'minutos') + n(pad(s % 60), 'segundos');
     var r = D.recorde;
     var desde = r && r.desde && r.desde.slice(0, 7) === D.dia.slice(0, 7) ? ' (contando desde ' + r.desde.slice(8, 10) + '/' + r.desde.slice(5, 7) + ')' : '';
-    $('#rec').textContent = !r ? 'Recorde do mês: começando a contar agora' : (new Date(D.lidoEm) - calmoDesde) / 60000 > r.min ? 'Novo recorde! O anterior era de ' + extenso(r.min) + desde : 'Nosso recorde este mês é de ' + extenso(r.min) + ' sem acionamentos' + desde;
+    $('#rec').textContent = !r ? 'Recorde do mês: começando a contar agora' : (new Date(D.lidoEm) - calmoDesde) / 60000 > r.min ? 'Novo recorde! O anterior era de ' + extenso(r.min) + desde : 'Nosso recorde este mês é de ' + extenso(r.min) + ' sem deslocamentos' + desde;
   }
   function aviso() {
     var el = $('#aviso'); el.hidden = !osLista.length; if (!osLista.length) { el.innerHTML = ''; return; }
@@ -203,7 +204,6 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
   setInterval(function () { osI++; aviso(); }, 8000);
   function pinta() {
     var L = D.lista, andamento = L.filter(function (x) { return !x.fim; }), feitos = L.filter(function (x) { return x.fim; }).reverse();
-    var central = function (x) { return !!x.fim && (!!x.central || x.motivo === 'fechado pela central'); };
     var cen = feitos.filter(central).length;
     var sem = feitos.filter(function (x) { return x.st === 'sem' && !central(x); }).length, comp = feitos.filter(function (x) { return x.st === 'ok' && !central(x); });
     var total = media(comp.map(function (x) { return dur(x.enviado, x.fim); }));
@@ -226,8 +226,8 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     var u = porFim[0];
     calmoDesde = desdeQuando();
     if (calmoDesde) {
-      var ua = L.slice().sort(function (a, b) { return op(b.alarme).localeCompare(op(a.alarme)); })[0];
-      $('#ult').innerHTML = '<div class="ult calmo"><div class="lb">Sem acionamentos há</div><b id="cron"></b><div class="rec" id="rec"></div><div class="cap">' + (ua ? 'último às ' + ua.alarme + ' · ' + esc(ua.cliente) : 'nenhum desde as 7h') + ' · pela leitura das ' + D.lido + '</div></div>';
+      var ua = L.filter(function (x) { return !central(x); }).sort(function (a, b) { return op(b.alarme).localeCompare(op(a.alarme)); })[0];
+      $('#ult').innerHTML = '<div class="ult calmo"><div class="lb">Sem deslocamentos há</div><b id="cron"></b><div class="rec" id="rec"></div><div class="cap">' + (ua ? 'último às ' + ua.alarme + ' · ' + esc(ua.cliente) : 'nenhum desde as 7h') + ' · pela leitura das ' + D.lido + '</div></div>';
       cron();
     } else if (!u) $('#ult').innerHTML = '<div class="ult vazio">Nenhum deslocamento encerrado desde as 7h</div>';
     else {
