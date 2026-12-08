@@ -183,7 +183,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     el.innerHTML = (h ? n(h, h === 1 ? 'hora' : 'horas') : '') + n(pad(m), 'minutos') + n(pad(s % 60), 'segundos');
     var r = D.recorde;
     var desde = r && r.desde && r.desde.slice(0, 7) === D.dia.slice(0, 7) ? ' (contando desde ' + r.desde.slice(8, 10) + '/' + r.desde.slice(5, 7) + ')' : '';
-    $('#rec').textContent = !r ? 'Recorde do mês: começando a contar agora' : s / 60 > r.min ? 'Novo recorde! O anterior era de ' + extenso(r.min) + desde : 'Nosso recorde este mês é de ' + extenso(r.min) + ' sem acionamentos' + desde;
+    $('#rec').textContent = !r ? 'Recorde do mês: começando a contar agora' : (new Date(D.lidoEm) - calmoDesde) / 60000 > r.min ? 'Novo recorde! O anterior era de ' + extenso(r.min) + desde : 'Nosso recorde este mês é de ' + extenso(r.min) + ' sem acionamentos' + desde;
   }
   function aviso() {
     var el = $('#aviso'); el.hidden = !osLista.length; if (!osLista.length) { el.innerHTML = ''; return; }
@@ -245,10 +245,6 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     if (D.demo) { $('#demo').hidden = false; $('#demo').textContent = D.demo.rotulo; }
   }
   /* sinal verde: só pisca se a última atualização é recente */
-  function proximaTxt(iso) { if (!iso) return ''; var p = new Date(iso), falta = p - Date.now(), z = function (n) { return (n < 10 ? '0' : '') + n; };
-    if (falta < -10 * 60000) return ''; if (falta <= 0) return ' · próxima a qualquer momento';
-    var dia = p.toDateString() === new Date().toDateString() ? '' : 'em ' + z(p.getDate()) + '/' + z(p.getMonth() + 1) + ' ';
-    return ' · próxima ' + dia + 'às ' + z(p.getHours()) + ':' + z(p.getMinutes()); }
   function sinal() {
     var el = $('#online'), t = $('#lido');
     if (!D) { el.className = 'online parado'; t.textContent = 'Sem dados'; return; }
@@ -256,7 +252,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     var q = new Date(D.lidoEm), velho = !((Date.now() - q) / 60000 < LIMITE);
     var data = q.toDateString() === new Date().toDateString() ? '' : 'em ' + pad(q.getDate()) + '/' + pad(q.getMonth() + 1) + ' ';
     el.className = 'online' + (velho ? ' parado' : '');
-    t.textContent = (velho ? 'Parado · atualizado ' : 'Online · atualizado ') + data + 'às ' + D.lido + proximaTxt(D.proximaEm);
+    t.textContent = (velho ? 'Parado · atualizado ' : 'Online · atualizado ') + data + 'às ' + D.lido;
   }
   function tendencia() {
     /* o mês do pronto atendimento vai do dia 1 até o último dia (pedido do usuário em 07/12/2026) */
