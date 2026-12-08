@@ -202,7 +202,31 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
       '<div class="acao"><b>Abrir OS de manutenção</b><small>no próximo deslocamento neste setor' + (osLista.length > 1 ? ' · ' + (osI % osLista.length + 1) + ' de ' + osLista.length : '') + '</small></div></div>';
   }
   setInterval(function () { osI++; aviso(); }, 8000);
+  /* acionamentos de teste não contam (pedido do usuário em 08/12/2026): cliente e total do relatório, por dia */
+  var TESTES = { '2026-12-08': { cliente: 'adriano vieira - teste', rel: 3 } };
+  function semTestes() {
+    if (D.semTestes) return; D.semTestes = true;
+    var t = TESTES[D.dia];
+    if (t) {
+      D.lista = D.lista.filter(function (x) { return x.cliente.toLowerCase() !== t.cliente; });
+      /* recorde: refaz os intervalos de hoje sem os testes e sem os fechados pela central */
+      var min = function (h) { return (+h.slice(0, 2) * 60 + +h.slice(3) + 1020) % 1440; };
+      var al = D.lista.filter(function (x) { return !central(x); }).map(function (x) { return x.alarme; }).sort(function (a, b) { return min(a) - min(b); });
+      for (var i = 1; i < al.length; i++) { var m = min(al[i]) - min(al[i - 1]); if (D.recorde && m > D.recorde.min) D.recorde = { min: m, desde: D.recorde.desde, dia: D.dia, de: al[i - 1], ate: al[i] }; }
+    }
+    Object.keys(TESTES).forEach(function (dia) {
+      (D.serie || []).forEach(function (x) {
+        if (x[0] !== dia || x[1] == null || dia >= D.dia) return;
+        var n = TESTES[dia].rel; x[1] -= n;
+        if (dia.slice(0, 7) !== D.dia.slice(0, 7) || !D.mes) return;
+        D.mes.soma -= n; D.mes.previsao -= n;
+        var restam = new Date(+D.dia.slice(0, 4), +D.dia.slice(5, 7), 0).getDate() - (+D.dia.slice(8) - 1);
+        if (D.mes.meta) D.mes.maxDia = Math.max(0, Math.floor((D.mes.meta - D.mes.soma) / restam));
+      });
+    });
+  }
   function pinta() {
+    semTestes();
     var L = D.lista, andamento = L.filter(function (x) { return !x.fim; }), feitos = L.filter(function (x) { return x.fim; }).reverse();
     var cen = feitos.filter(central).length;
     var sem = feitos.filter(function (x) { return x.st === 'sem' && !central(x); }).length, comp = feitos.filter(function (x) { return x.st === 'ok' && !central(x); });
