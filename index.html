@@ -203,11 +203,13 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
   setInterval(function () { osI++; aviso(); }, 8000);
   function pinta() {
     var L = D.lista, andamento = L.filter(function (x) { return !x.fim; }), feitos = L.filter(function (x) { return x.fim; }).reverse();
-    var sem = feitos.filter(function (x) { return x.st === 'sem'; }).length, comp = feitos.filter(function (x) { return x.st === 'ok'; });
+    var central = function (x) { return !!x.fim && x.st === 'sem' && x.motivo === 'fechado pela central'; };
+    var cen = feitos.filter(central).length;
+    var sem = feitos.filter(function (x) { return x.st === 'sem' && !central(x); }).length, comp = feitos.filter(function (x) { return x.st === 'ok'; });
     var total = media(comp.map(function (x) { return dur(x.enviado, x.fim); }));
     var m = D.mes, tile = function (lb, v, cap, cls) { return '<div class="tile ' + (cls || '') + '"><div class="lb">' + lb + '</div><b>' + v + '</b><div class="cap">' + cap + '</div></div>'; };
     $('#tiles').innerHTML = tile(D.demo || D.dia === new Date(Date.now() - 7 * 3600000).toLocaleDateString('sv') ? 'Hoje desde as 7h' : 'Dia ' + D.dia.slice(8) + '/' + D.dia.slice(5, 7) + ' desde as 7h', L.length + '<small>desloc.</small>', comp.length + (comp.length === 1 ? ' comprovado · ' : ' comprovados · ') + andamento.length + ' em aberto') +
-      tile('Sem comprovação', sem, sem ? 'confira na lista abaixo' : 'continuem assim', sem ? 'bad' : '') +
+      tile('Sem comprovação', sem, (sem ? 'confira na lista abaixo' : 'continuem assim') + (cen ? ' · ' + cen + ' fechado' + (cen === 1 ? '' : 's') + ' pela central' : ''), sem ? 'bad' : '') +
       tile('Até encerrar', total == null ? '—' : total + '<small>min</small>', 'média do envio até o fim') +
       tile('Meta diária revisada', (m.maxDia == null ? '—' : m.maxDia) + '<small>por dia</small>', (D.demo ? 'limite para fechar o mês em ' + m.meta : 'hoje já foram ' + L.length + ' · fecha o mês em ' + m.meta), !D.demo && m.maxDia != null && L.length > m.maxDia ? 'bad' : 'alvo') +
       '<div class="tile"><div class="lb">Mês · meta de ' + m.meta.toLocaleString('pt-BR') + ' deslocamentos</div><b style="color:var(' + (m.previsao > m.meta ? '--bad' : '--good') + ')">' + m.previsao.toLocaleString('pt-BR') + '<small>previstos</small></b><div class="barra"><i style="width:' + Math.min(100, (m.soma + (D.demo ? 0 : L.length)) / m.meta * 100) + '%;background:var(--blue)"></i></div><div class="cap">' + (D.demo ? m.soma + ' até agora' : (m.soma + L.length) + ' até agora (' + m.soma + ' até ontem + ' + L.length + ' hoje)') + '</div></div>';
@@ -217,8 +219,9 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     osLista = reps.filter(function (s) { return s.n > 2; }); aviso();
     var quem = function (x) { return x.agente ? x.agente : ''; };
     var rotulo = function (x) { return !x.fim ? 'Em aberto' : x.st === 'ok' ? 'Comprovado' : x.st === 'sem' ? 'Sem comprovação' : 'Falta foto'; };
-    var cor = function (x) { return !x.fim || x.st === 'meio' ? 'meio' : x.st === 'ok' ? 'ok' : 'bad'; };
-    var selo = function (x) { return '<span class="st ' + cor(x) + '">' + rotulo(x) + (x.motivo ? '<small>' + esc(x.motivo) + '</small>' : '') + '</span>'; };
+    var cor = function (x) { return !x.fim || x.st === 'meio' || central(x) ? 'meio' : x.st === 'ok' ? 'ok' : 'bad'; };
+    var selo = function (x) { if (central(x)) return '<span class="st meio"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.13em;margin-right:.35em"><path fill="currentColor" d="M12 2 1 21h22L12 2zm1 16h-2v-2h2v2zm0-4h-2V9h2v5z"/></svg>Fechado pela central<small>Relatado problema</small></span>';
+      return '<span class="st ' + cor(x) + '">' + rotulo(x) + (x.motivo ? '<small>' + esc(x.motivo) + '</small>' : '') + '</span>'; };
     var porFim = feitos.slice().sort(function (a, b) { return op(b.fim).localeCompare(op(a.fim)); });
     var u = porFim[0];
     calmoDesde = desdeQuando();
@@ -330,6 +333,9 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
   setInterval(relogio, 1000); setInterval(cron, 1000); setInterval(function () { if (D) pinta(); }, 30000); setInterval(rola, 3500);
   document.addEventListener('dblclick', function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); });
 })();
+</script>
+<script>
+(function () { var atual = null; function olhar() { fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) { if (!t || t.indexOf('</html>') < 0) return; if (atual === null) atual = t; else if (t !== atual) location.reload(); }).catch(function () {}); } olhar(); setInterval(olhar, 5 * 60000); })();
 </script>
 </body>
 </html>
