@@ -309,11 +309,18 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     var cen = feitos.filter(central).length;
     var sem = feitos.filter(function (x) { return x.st === 'sem' && !central(x); }).length, comp = feitos.filter(function (x) { return x.st === 'ok' && !central(x); });
     var total = media(comp.map(function (x) { return dur(x.enviado, x.fim); }));
-    var m = D.mes, tile = function (lb, v, cap, cls) { return '<div class="tile ' + (cls || '') + '"><div class="lb">' + lb + '</div><b>' + v + '</b><div class="cap">' + cap + '</div></div>'; };
+    var m = D.mes;
+    /* meta diária ao vivo (pedido do usuário em 09/12/2026): o que falta para a meta do mês, já descontando os deslocamentos de hoje, dividido pelos dias que faltam (hoje incluído) */
+    var metaVivo = m.maxDia;
+    if (!D.demo && m.meta && m.soma != null && D.dia.slice(0, 7) === new Date(Date.now() - 7 * 3600000).toLocaleDateString('sv').slice(0, 7)) {
+      var restam = new Date(+D.dia.slice(0, 4), +D.dia.slice(5, 7), 0).getDate() - +D.dia.slice(8) + 1;
+      metaVivo = Math.max(0, Math.floor((m.meta - m.soma - L.length) / restam));
+    }
+    var tile = function (lb, v, cap, cls) { return '<div class="tile ' + (cls || '') + '"><div class="lb">' + lb + '</div><b>' + v + '</b><div class="cap">' + cap + '</div></div>'; };
     $('#tiles').innerHTML = tile(D.demo || D.dia === new Date(Date.now() - 7 * 3600000).toLocaleDateString('sv') ? 'Hoje desde as 7h' : 'Dia ' + D.dia.slice(8) + '/' + D.dia.slice(5, 7) + ' desde as 7h', L.length + '<small>desloc.</small>', comp.length + (comp.length === 1 ? ' comprovado · ' : ' comprovados · ') + andamento.length + ' em aberto') +
       tile('Sem comprovação', sem + cen, cen ? sem + ' do atendimento · ' + cen + ' fechado' + (cen === 1 ? '' : 's') + ' pela central' : sem ? 'confira na lista abaixo' : 'continuem assim', sem + cen ? 'bad' : '') +
       tile('Até encerrar', total == null ? '—' : total + '<small>min</small>', 'média do envio até o fim') +
-      '<div class="par">' + tile('Meta diária revisada', (m.maxDia == null ? '—' : m.maxDia) + '<small>por dia</small>', (D.demo ? 'limite para fechar o mês em ' + m.meta : 'hoje já foram ' + L.length), 'mini ' + (!D.demo && m.maxDia != null && L.length > m.maxDia ? 'bad' : 'alvo')) +
+      '<div class="par">' + tile('Meta diária revisada', (metaVivo == null ? '—' : metaVivo) + '<small>por dia</small>', (D.demo ? 'limite para fechar o mês em ' + m.meta : 'hoje já foram ' + L.length), 'mini ' + (!D.demo && metaVivo != null && L.length > metaVivo ? 'bad' : 'alvo')) +
       '<div class="tile mini"><div class="lb">Mês · meta de ' + m.meta.toLocaleString('pt-BR') + '</div><b style="color:var(' + (m.previsao > m.meta ? '--bad' : '--good') + ')">' + m.previsao.toLocaleString('pt-BR') + '<small>previstos</small></b><div class="barra"><i style="width:' + Math.min(100, (m.soma + (D.demo ? 0 : L.length)) / m.meta * 100) + '%;background:var(--blue)"></i></div><div class="cap">' + (D.demo ? m.soma + ' até agora' : (m.soma + L.length) + ' até agora (' + m.soma + ' + ' + L.length + ' hoje)') + '</div></div></div>';
     /* setor = cliente + zona; 3 deslocamentos ou mais no dia pede OS de manutenção */
     var S = {}; L.forEach(function (x) { (x.zonas && x.zonas.length ? x.zonas : [x.zona]).forEach(function (z) { var k = x.cliente + '|' + z; var s = S[k] || (S[k] = { c: x.cliente, z: z, n: 0 }); s.n++; }); });
