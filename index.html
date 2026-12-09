@@ -223,7 +223,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
   }
   setInterval(function () { osI++; aviso(); }, 8000);
   /* acionamentos de teste não contam (pedido do usuário em 08/12/2026): cliente e total do relatório, por dia */
-  var CADASTRO_TESTE = 'adriano vieira - teste', TESTES = { '2026-12-08': 3 };
+  var CADASTRO_TESTE = 'adriano vieira - teste', TESTES = {}; /* desde 09/12 o coletor já exclui o PC 7499 do histórico; descontar aqui de novo contaria o teste em dobro */
   function semTestes() {
     if (D.semTestes) return; D.semTestes = true;
     var t = D.lista.some(function (x) { return x.cliente.toLowerCase() === CADASTRO_TESTE; });
