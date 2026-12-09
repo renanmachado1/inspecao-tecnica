@@ -196,8 +196,10 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
   function desdeQuando() {
     if (D.demo || D.lista.some(function (x) { return !x.fim; })) return null;
     if (!((Date.now() - new Date(D.lidoEm)) / 60000 < LIMITE) || D.dia !== new Date(Date.now() - 7 * 3600000).toLocaleDateString('sv')) return null;
-    var al = D.lista.filter(function (x) { return !central(x); }).map(function (x) { return x.alarme; }).sort(function (a, b) { return op(b).localeCompare(op(a)); })[0] || '07:00';
-    var d = new Date(D.dia + 'T' + al + ':00'); if (al < '07:00') d.setDate(d.getDate() + 1);
+    var al = D.lista.filter(function (x) { return !central(x); }).map(function (x) { return x.alarme; }).sort(function (a, b) { return op(b).localeCompare(op(a)); })[0];
+    /* sem deslocamento hoje: conta desde o último de fato, mesmo de ontem; a hora das 07h só vale se não houver registro (pedido do usuário em 09/12/2026) */
+    var d = al ? new Date(D.dia + 'T' + al + ':00') : D.ultimo ? new Date(D.ultimo.replace(' ', 'T') + ':00') : new Date(D.dia + 'T07:00:00');
+    if (al && al < '07:00') d.setDate(d.getDate() + 1);
     return Date.now() - d >= 30 * 60000 ? d : null;
   }
   function cron() {
@@ -209,7 +211,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     var novo = r && (new Date(D.lidoEm) - calmoDesde) / 60000 > r.min;
     var taca = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3.4 4M17 6h3a3 3 0 0 1-3.4 4M12 14v4M8.5 20h7M10 18h4"/></svg>';
     var valor = r ? '<b>' + (r.min >= 60 ? '<span>' + Math.floor(r.min / 60) + '</span><small>h</small>' : '') + '<span>' + Math.round(r.min % 60) + '</span><small>min</small></b>' : '';
-    var selo = '<div class="selo' + (novo ? ' novo' : '') + '">' + taca + '<div><span class="tit">' + (novo ? 'Novo recorde!' : 'Recorde do mês') + '</span><span class="det">' + (!r ? 'começando a contar agora' : (novo ? 'o anterior era este' : 'sem deslocamentos') + desde) + '</span></div>' + valor + '</div>';
+    var selo = '<div class="selo' + (novo ? ' novo' : '') + '">' + taca + '<div><span class="tit">' + (novo ? 'Novo recorde!' : 'Recorde do mês') + '</span><span class="det">' + (!r ? 'começando a contar agora' : (novo ? 'recorde anterior' : 'sem deslocamentos') + desde) + '</span></div>' + valor + '</div>';
     if ($('#rec').getAttribute('data-s') !== selo) { $('#rec').setAttribute('data-s', selo); $('#rec').innerHTML = selo; }
   }
   function aviso() {
@@ -330,7 +332,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     calmoDesde = desdeQuando();
     if (calmoDesde) {
       var ua = L.filter(function (x) { return !central(x); }).sort(function (a, b) { return op(b.alarme).localeCompare(op(a.alarme)); })[0];
-      $('#ult').innerHTML = '<div class="ult calmo"><div class="lb">Sem deslocamentos há</div><b id="cron"></b><div class="rec" id="rec"></div><div class="cap">' + (ua ? 'último às ' + ua.alarme + ' · ' + esc(ua.cliente) : 'nenhum desde as 7h') + ' · pela leitura das ' + D.lido + '</div></div>';
+      $('#ult').innerHTML = '<div class="ult calmo"><div class="lb">Sem deslocamentos há</div><b id="cron"></b><div class="rec" id="rec"></div><div class="cap">' + (ua ? 'último às ' + ua.alarme + ' · ' + esc(ua.cliente) : D.ultimo ? 'último ' + (D.ultimo.slice(0, 10) === new Date(+new Date(D.dia + 'T12:00:00') - 864e5).toLocaleDateString('sv') ? 'ontem' : D.ultimo.slice(8, 10) + '/' + D.ultimo.slice(5, 7)) + ' às ' + D.ultimo.slice(11) : 'nenhum desde as 7h') + ' · pela leitura das ' + D.lido + '</div></div>';
       cron();
     } else if (!u) $('#ult').innerHTML = '<div class="ult vazio">Nenhum deslocamento encerrado desde as 7h</div>';
     else {
