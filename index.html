@@ -192,7 +192,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
   var op = function (h) { return h < '07:00' ? '1' + h : '0' + h; };
   var osLista = [], osI = 0;
   var LIMITE = 8; /* minutos sem atualização para considerar a tela parada */
-  /* 30 minutos sem deslocamentos (o fechado pela central não conta aqui): cronômetro no lugar do último deslocamento (pedido do usuário em 07/12/2026) */
+  /* cronômetro no lugar do último deslocamento: 3 minutos depois do encerramento do último acionamento (pedido do usuário em 11/12/2026) */
   var calmoDesde = null;
   var central = function (x) { return !!x.fim && (!!x.central || x.motivo === 'fechado pela central'); };
   var extenso = function (m) { var h = Math.floor(m / 60), r = Math.round(m % 60); return (h ? h + (h === 1 ? ' hora' : ' horas') + (r ? ' e ' : '') : '') + (r || !h ? r + (r === 1 ? ' minuto' : ' minutos') : ''); };
@@ -203,7 +203,11 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     /* sem deslocamento hoje: conta desde o último de fato, mesmo de ontem; a hora das 07h só vale se não houver registro (pedido do usuário em 09/12/2026) */
     var d = al ? new Date(D.dia + 'T' + al + ':00') : D.ultimo ? new Date(D.ultimo.replace(' ', 'T') + ':00') : new Date(D.dia + 'T07:00:00');
     if (al && al < '07:00') d.setDate(d.getDate() + 1);
-    return Date.now() - d >= 30 * 60000 ? d : null;
+    /* com acionamento hoje: 3 minutos depois que o último foi encerrado; sem nenhum, segue a regra de 30 minutos (pedido do usuário em 11/12/2026) */
+    if (!D.lista.length) return Date.now() - d >= 30 * 60000 ? d : null;
+    var fim = null;
+    D.lista.forEach(function (x) { var f = new Date(D.dia + 'T' + x.fim + ':00'); if (x.fim < '07:00') f.setDate(f.getDate() + 1); if (!fim || f > fim) fim = f; });
+    return Date.now() - fim >= 3 * 60000 ? d : null;
   }
   function cron() {
     var el = $('#cron'); if (!el || !calmoDesde) return;
