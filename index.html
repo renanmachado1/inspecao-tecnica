@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap">
 <style>
 /* Dia: tons do Domus (claro). Noite: html.noite, troca sozinha ao pôr do sol em Uruguaiana. */
-:root { --bg:#F5F6F8; --card:#FFFFFF; --card2:#EEF1F5; --line:#D9DEE7; --ink:#15171C; --muted:#5A6170; --good:#1E9E62; --bad:#D6392B; --warn:#B86E0E; --blue:#2D6BD6; --amber:#B86E0E; --onblue:#FFFFFF; --badbg:#FBE9E7; --badbg2:#FBE3E0; --okbg:#E3F5EC; --warnbg:#FBF0DC; color-scheme: light; }
-html.noite { --bg:#0c1118; --card:#151d28; --card2:#1b2533; --line:#263244; --ink:#f2f5f9; --muted:#93a1b5; --good:#3ecf86; --bad:#ff6257; --warn:#ffb43a; --blue:#5aa9ff; --amber:var(--amber); --onblue:#06121f; --badbg:#2a1719; --badbg2:#3a1a1c; --okbg:#123424; --warnbg:#33270f; color-scheme: dark; }
+:root { --gold:#B8860B; --bg:#F5F6F8; --card:#FFFFFF; --card2:#EEF1F5; --line:#D9DEE7; --ink:#15171C; --muted:#5A6170; --good:#1E9E62; --bad:#D6392B; --warn:#B86E0E; --blue:#2D6BD6; --amber:#B86E0E; --onblue:#FFFFFF; --badbg:#FBE9E7; --badbg2:#FBE3E0; --okbg:#E3F5EC; --warnbg:#FBF0DC; color-scheme: light; }
+html.noite { --gold:#F5C542; --bg:#0c1118; --card:#151d28; --card2:#1b2533; --line:#263244; --ink:#f2f5f9; --muted:#93a1b5; --good:#3ecf86; --bad:#ff6257; --warn:#ffb43a; --blue:#5aa9ff; --amber:var(--amber); --onblue:#06121f; --badbg:#2a1719; --badbg2:#3a1a1c; --okbg:#123424; --warnbg:#33270f; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: Inter, "Segoe UI", Arial, sans-serif; font-variant-numeric: tabular-nums; }
 #stage { position: fixed; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(var(--sc, 1)); display: flex; flex-direction: column; gap: 14px; padding: 14px 28px 70px; }
@@ -68,7 +68,8 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
 .selo .det { display: block; font-size: 18px; font-weight: 600; color: var(--muted); margin-top: 2px; }
 .selo b { font-size: 54px; font-weight: 800; line-height: 1; white-space: nowrap; padding-left: 24px; border-left: 1px solid rgba(232,184,106,.3); font-variant-numeric: tabular-nums; }
 .selo b small { font-size: 23px; font-weight: 700; color: var(--muted); margin-left: 4px; } .selo b small + span { margin-left: 14px; }
-.selo.novo { border-color: rgba(62,207,134,.45); background: linear-gradient(90deg, rgba(62,207,134,.14), rgba(62,207,134,.03) 70%), var(--card2); } .selo.novo svg, .selo.novo .tit { color: var(--good); }
+/* recorde batido: selo dourado e contando junto com o cronômetro de cima */
+.selo.novo { border-color: var(--gold); background: linear-gradient(90deg, rgba(212,166,42,.22), rgba(212,166,42,.04) 70%), var(--card2); box-shadow: 0 0 0 1px rgba(212,166,42,.15), 0 0 24px rgba(212,166,42,.18); } .selo.novo svg, .selo.novo .tit { color: var(--gold); } .selo.novo b { border-left-color: rgba(212,166,42,.45); color: var(--gold); }
 @media (max-width: 900px), (orientation: portrait) { .ult.calmo .lb { font-size: 18px; } .ult.calmo #cron { font-size: 46px; white-space: normal; } .ult.calmo #cron small { font-size: 18px; margin: 0 8px 0 3px; } .selo { gap: 12px; padding: 10px 14px; flex-wrap: wrap; justify-content: center; } .selo svg { width: 28px; height: 28px; } .selo .tit { font-size: 13px; } .selo .det { font-size: 13px; } .selo b { font-size: 30px; padding-left: 12px; } .selo b small { font-size: 14px; } }
 .ult.vazio { display: block; font-size: 28px; color: var(--muted); font-weight: 700; }
 .ult h2 { margin: 2px 0; font-size: 42px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -221,8 +222,10 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     var desde = r && r.desde && r.desde.slice(0, 7) === D.dia.slice(0, 7) ? ' · contando desde ' + r.desde.slice(8, 10) + '/' + r.desde.slice(5, 7) : '';
     var novo = r && (new Date(D.lidoEm) - calmoDesde) / 60000 > r.min;
     var taca = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3.4 4M17 6h3a3 3 0 0 1-3.4 4M12 14v4M8.5 20h7M10 18h4"/></svg>';
-    var valor = r ? '<b>' + (r.min >= 60 ? '<span>' + Math.floor(r.min / 60) + '</span><small>h</small>' : '') + '<span>' + Math.round(r.min % 60) + '</span><small>min</small></b>' : '';
-    var selo = '<div class="selo' + (novo ? ' novo' : '') + '">' + taca + '<div><span class="tit">' + (novo ? 'Novo recorde!' : 'Recorde do mês') + '</span><span class="det">' + (!r ? 'começando a contar agora' : (novo ? 'recorde anterior' : 'sem deslocamentos') + desde) + '</span></div>' + valor + '</div>';
+    /* quando bate o recorde, o valor do selo passa a ser o mesmo cronômetro de cima, contando junto */
+    var valor = novo ? '<b>' + (h ? '<span>' + h + '</span><small>h</small>' : '') + '<span>' + pad(m) + '</span><small>min</small><span>' + pad(s % 60) + '</span><small>s</small></b>' :
+      (r ? '<b>' + (r.min >= 60 ? '<span>' + Math.floor(r.min / 60) + '</span><small>h</small>' : '') + '<span>' + Math.round(r.min % 60) + '</span><small>min</small></b>' : '');
+    var selo = '<div class="selo' + (novo ? ' novo' : '') + '">' + taca + '<div><span class="tit">' + (novo ? 'Esse já é o novo recorde!' : 'Recorde do mês') + '</span><span class="det">' + (!r ? 'começando a contar agora' : (novo ? 'contando junto com o cronômetro de cima' : 'sem deslocamentos') + desde) + '</span></div>' + valor + '</div>';
     if ($('#rec').getAttribute('data-s') !== selo) { $('#rec').setAttribute('data-s', selo); $('#rec').innerHTML = selo; }
   }
   function aviso() {
