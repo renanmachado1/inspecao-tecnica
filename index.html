@@ -225,7 +225,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     /* quando bate o recorde, o valor do selo passa a ser o mesmo cronômetro de cima, contando junto */
     var valor = novo ? '<b>' + (h ? '<span>' + h + '</span><small>h</small>' : '') + '<span>' + pad(m) + '</span><small>min</small><span>' + pad(s % 60) + '</span><small>s</small></b>' :
       (r ? '<b>' + (r.min >= 60 ? '<span>' + Math.floor(r.min / 60) + '</span><small>h</small>' : '') + '<span>' + Math.round(r.min % 60) + '</span><small>min</small></b>' : '');
-    var selo = '<div class="selo' + (novo ? ' novo' : '') + '">' + taca + '<div><span class="tit">' + (novo ? 'Esse já é o novo recorde!' : 'Recorde do mês') + '</span><span class="det">' + (!r ? 'começando a contar agora' : (novo ? desde.replace(' · ', '') : 'sem deslocamentos' + desde)) + '</span></div>' + valor + '</div>';
+    var selo = '<div class="selo' + (novo ? ' novo' : '') + '">' + taca + '<div><span class="tit">' + (novo ? 'Esse já é o novo recorde!' : 'Recorde do mês de ' + ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][+D.dia.slice(5, 7) - 1] + ' ' + D.dia.slice(2, 4)) + '</span><span class="det">' + (!r ? 'começando a contar agora' : (novo ? desde.replace(' · ', '') : 'Maior tempo sem deslocamentos em ' + (r && r.dia ? r.dia.slice(8, 10) + '/' + r.dia.slice(5, 7) : ''))) + '</span></div>' + valor + '</div>';
     if ($('#rec').getAttribute('data-s') !== selo) { $('#rec').setAttribute('data-s', selo); $('#rec').innerHTML = selo; }
   }
   function aviso() {
