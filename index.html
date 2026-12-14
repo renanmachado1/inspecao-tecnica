@@ -260,7 +260,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     });
   }
   /* por horário: quanto costuma ter em cada hora, para saber se o dia está calmo ou puxado (pedido do usuário em 08/12/2026) */
-  var BASE_CIF = 'mUwT8eB6j+lS8q7BZjn5tMTbWmtuwQc0kYC/qj94lbYKGXLjFVbABSF5pIYzbxqIaOVm4SSklJahxsGaSecyV+T72TKqHDBlLkEf/iiQCXkwxnX+t080da1jfU+lz+uYADkqQSeek4kSB3bmsAWSPkT+8XFUvCM2FsnE62yQTIJkwZREH0w45NoVoTV8Mp8NBBKIHXhTyPBZzlDDKCfQSWUuc0ZuvHGsWUJyl0cBoVXnylP5Lwypy7ASCQE8F5Xc78/d3OEvLjNSNliJ+WkDzpHJsx5zugkghNaO3TuWgpfFakG9SXlY7i8fCvDyE1v4gUFBQOBdo2l0GbfqeQHFwgfhKLvN4uTv1nLkd20m+cmzfzrEVNz6Q56Y5jRCKaOKZxUJZ4hIpArPFtjN8ZHKHfpLPqQ7Ka4I0J0AlZHBF5hwuZINviaP//RyyfOSTY/Te44BJSNUrPXwaFPhidQKM2jUHYFFuAeeFo5EPx0AXcjsnuN6jTcP42Ply3ROr+/9rSa3MbdJMFAeMGLVae9frAvQP49FFkf/9bDTw4M6BRMWkGJs3EqLZyExLidMDeug4IzwLLTZzVpYhIidVzZ/3wKfTI99G2JwfSePblHy920iEGSgEYE=', BASE = null;
+  var BASE_CIF = 'puLfRNFs7SWLNxJ9uMTb8fNGRkoN/KIm/QGUFBX5E3Ac9ng5DWWHbAzpXzDvRE7rPSrf6sZAa3bpp0ZhVURSUCgy8MzvqjCwYVfwzEGW8AH8CqVPgcLQ3poEgr8wccoxixeCmoQASEVEk2lyNizPYEcbgZwsJ4ydRYLpx0VB6Yok+ObTHf/tcY4J1GyL/BjByDV3wkyds14dFtmRqSOXC6JIjr02sSXyy7X5oXgY/XeqmrnDm6ODUmYTZBOK930yqFfSNhY5A+l8NyCfFF5rEAFREVwIpWUHgrkWqeLXnEgggbu3l+EpjWcosQQICtEzodXZNjL+9iPcNCz2p+iKGE/l52OOJbrU1aG0TDL/vyJlMNIxucjryTxtix7Kox/FSVnFt6zxbNAuVZXMmlWgbMvuAwq/d8GOeEJHLEfzNpiq8wN6vWQiuS0iHAZSyIJwGmNNv697Otk=', BASE = null;
   if (typeof CHAVE !== 'undefined' && CHAVE && window.crypto && crypto.subtle) (function () {
     var b = Uint8Array.from(atob(BASE_CIF), function (x) { return x.charCodeAt(0); });
     crypto.subtle.digest('SHA-256', new TextEncoder().encode(CHAVE))
