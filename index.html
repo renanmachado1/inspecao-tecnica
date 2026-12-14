@@ -69,7 +69,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
 .selo b { font-size: 54px; font-weight: 800; line-height: 1; white-space: nowrap; padding-left: 24px; border-left: 1px solid rgba(232,184,106,.3); font-variant-numeric: tabular-nums; }
 .selo b small { font-size: 23px; font-weight: 700; color: var(--muted); margin-left: 4px; } .selo b small + span { margin-left: 14px; }
 /* recorde batido: selo dourado e contando junto com o cronômetro de cima */
-.selo.novo { border-color: var(--gold); background: linear-gradient(90deg, rgba(212,166,42,.22), rgba(212,166,42,.04) 70%), var(--card2); box-shadow: 0 0 0 1px rgba(212,166,42,.15), 0 0 24px rgba(212,166,42,.18); } .selo.novo svg, .selo.novo .tit { color: var(--gold); } .selo.novo b { border-left-color: rgba(212,166,42,.45); color: var(--gold); }
+.selo.novo { border-color: var(--good); background: var(--okbg); } .selo.novo svg, .selo.novo .tit { color: var(--good); } .selo.novo b { border-left-color: rgba(62,207,134,.35); }
 @media (max-width: 900px), (orientation: portrait) { .ult.calmo .lb { font-size: 18px; } .ult.calmo #cron { font-size: 46px; white-space: normal; } .ult.calmo #cron small { font-size: 18px; margin: 0 8px 0 3px; } .selo { gap: 12px; padding: 10px 14px; flex-wrap: wrap; justify-content: center; } .selo svg { width: 28px; height: 28px; } .selo .tit { font-size: 13px; } .selo .det { font-size: 13px; } .selo b { font-size: 30px; padding-left: 12px; } .selo b small { font-size: 14px; } }
 .ult.vazio { display: block; font-size: 28px; color: var(--muted); font-weight: 700; }
 .ult h2 { margin: 2px 0; font-size: 42px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -225,7 +225,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     /* quando bate o recorde, o valor do selo passa a ser o mesmo cronômetro de cima, contando junto */
     var valor = novo ? '<b>' + (h ? '<span>' + h + '</span><small>h</small>' : '') + '<span>' + pad(m) + '</span><small>min</small><span>' + pad(s % 60) + '</span><small>s</small></b>' :
       (r ? '<b>' + (r.min >= 60 ? '<span>' + Math.floor(r.min / 60) + '</span><small>h</small>' : '') + '<span>' + Math.round(r.min % 60) + '</span><small>min</small></b>' : '');
-    var selo = '<div class="selo' + (novo ? ' novo' : '') + '">' + taca + '<div><span class="tit">' + (novo ? 'Esse já é o novo recorde!' : 'Recorde do mês') + '</span><span class="det">' + (!r ? 'começando a contar agora' : (novo ? 'contando junto com o cronômetro de cima' : 'sem deslocamentos') + desde) + '</span></div>' + valor + '</div>';
+    var selo = '<div class="selo' + (novo ? ' novo' : '') + '">' + taca + '<div><span class="tit">' + (novo ? 'Esse já é o novo recorde!' : 'Recorde do mês') + '</span><span class="det">' + (!r ? 'começando a contar agora' : (novo ? desde.replace(' · ', '') : 'sem deslocamentos' + desde)) + '</span></div>' + valor + '</div>';
     if ($('#rec').getAttribute('data-s') !== selo) { $('#rec').setAttribute('data-s', selo); $('#rec').innerHTML = selo; }
   }
   function aviso() {
