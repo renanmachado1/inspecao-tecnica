@@ -93,6 +93,9 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
 .ln .c { min-width: 0; } .ln .c b, .ln .c small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ln .c b { font-size: 22px; font-weight: 700; } .ln .c small { font-size: 16px; color: var(--muted); }
 .ln .tot { font-size: 28px; font-weight: 800; }
+/* ícone de ligação: verde = tentaram contato com o cliente, vermelho = não tentaram (pedido de 15/12/2026) */
+.tel { width: .95em; height: .95em; margin-left: .45em; vertical-align: -.12em; flex: none; } .tel.sim { color: var(--good); } .tel.nao { color: var(--bad); }
+.contato { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 22px; font-weight: 800; } .contato .tel { margin: 0; width: 1.15em; height: 1.15em; } .contato.sim { color: var(--good); } .contato.nao { color: var(--bad); }
 .st { justify-self: stretch; border-radius: 10px; padding: 6px 14px; font-size: 17px; font-weight: 800; line-height: 1.25; }
 .st small { display: block; font-size: 14px; font-weight: 600; opacity: .85; }
 .st.ok { background: var(--okbg); color: var(--good); } .st.bad { background: var(--badbg2); color: var(--bad); } .st.meio { background: var(--warnbg); color: var(--warn); }
@@ -343,6 +346,11 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     var quem = function (x) { return x.agente ? x.agente : ''; };
     var rotulo = function (x) { return !x.fim ? 'Em aberto' : x.st === 'ok' ? 'Comprovado' : x.st === 'sem' ? 'Sem comprovação' : 'Falta foto'; };
     var cor = function (x) { return !x.fim || x.st === 'meio' || central(x) ? 'meio' : x.st === 'ok' ? 'ok' : 'bad'; };
+    var tel = function (x) { if (x.tent === undefined || x.tent === null) return ''; var ok = x.tent > 0;
+      return '<svg class="tel ' + (ok ? 'sim' : 'nao') + '" viewBox="0 0 24 24" aria-hidden="true"><title>' + (ok ? 'Houve tentativa de contato' : 'Não houve tentativa de contato') + '</title><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>'; };
+    /* no destaque grande: ícone + frase, verde se tentaram contato, vermelho se não */
+    var telLinha = function (x) { if (x.tent === undefined || x.tent === null) return ''; var ok = x.tent > 0;
+      return '<div class="contato ' + (ok ? 'sim' : 'nao') + '">' + tel(x).replace('class="tel ', 'class="tel big ') + '<span>' + (ok ? 'Houve tentativa de contato' + (x.tent > 1 ? ' (' + x.tent + ' vezes)' : '') : 'Não houve tentativa de contato') + '</span></div>'; };
     var selo = function (x) { if (central(x)) return '<span class="st meio"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.13em;margin-right:.35em"><path fill="currentColor" d="M12 2 1 21h22L12 2zm1 16h-2v-2h2v2zm0-4h-2V9h2v5z"/></svg>Fechado pela central<small>Relatado problema</small></span>';
       return '<span class="st ' + cor(x) + '">' + rotulo(x) + (x.motivo ? '<small>' + esc(x.motivo) + '</small>' : '') + '</span>'; };
     var porFim = feitos.slice().sort(function (a, b) { return op(b.fim).localeCompare(op(a.fim)); });
@@ -359,14 +367,14 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     else {
       var p = function (nome, h, antes) { return '<div class="passo ' + (h ? 'ok' : '') + '">' + nome + '<b>' + (h || '—') + (h && antes ? '<small>+' + dur(antes, h) + ' min</small>' : '') + '</b></div>'; };
       var junto = u.saiu && u.chegou && u.saiu === u.chegou;
-      $('#ult').innerHTML = '<div class="ult ' + cor(u) + '"><div style="min-width:0"><div class="lb">' + (ab ? 'Em andamento agora' + (andamento.length > 1 ? ' (' + andamento.length + ' em aberto)' : '') : 'Último deslocamento') + ' · alarme às ' + u.alarme + '</div><h2>' + esc(u.cliente) + '</h2><div class="z">' + esc((u.zonas || [u.zona]).join(' · ')) + '</div>' +
+      $('#ult').innerHTML = '<div class="ult ' + cor(u) + '"><div style="min-width:0"><div class="lb">' + (ab ? 'Em andamento agora' + (andamento.length > 1 ? ' (' + andamento.length + ' em aberto)' : '') : 'Último deslocamento') + ' · alarme às ' + u.alarme + '</div><h2>' + esc(u.cliente) + '</h2><div class="z">' + esc((u.zonas || [u.zona]).join(' · ')) + '</div>' + telLinha(u) +
         '<div class="ag ' + (quem(u) ? '' : 'nao') + '">' + (quem(u) ? 'Agente: ' + esc(quem(u)) + ' · ' + esc(u.veic) : esc(u.veic) + (D.demo || ab ? '' : ' · agente não registrado (sem checklist)')) + '</div></div>' +
         '<div class="t"><b>' + (ab ? passados(u) : dur(u.enviado, u.fim)) + ' min</b><span class="cap">' + (ab ? 'desde o alarme' : 'do envio até encerrar') + '</span>' + selo(u) + '</div>' +
         '<div class="passos">' + p('Enviado', u.enviado) + p('Saiu', u.saiu, u.enviado) + p('Chegou', u.chegou, u.saiu || u.enviado) + p('Encerrou', u.fim, u.chegou || u.saiu || u.enviado) + '</div>' +
         (junto ? '<div class="nota">"Deslocamento" e "No local" foram marcados no mesmo minuto</div>' : '') + '</div>';
     }
     $('#trk').innerHTML = L.slice().reverse().map(function (x) {
-      return '<div class="g ln"><span class="h">' + x.alarme + '</span><span class="c"><b>' + esc(x.cliente) + '</b><small>' + (quem(x) ? esc(quem(x)) + ' · ' : '') + esc(x.veic) + ' · ' + esc(x.zona) + '</small></span><span>' + x.enviado + '</span><span>' + (x.chegou || '—') + '</span><span>' + (x.fim || '—') + '</span><span class="tot">' + (x.fim ? dur(x.enviado, x.fim) + ' min' : '—') + '</span>' + selo(x) + '</div>';
+      return '<div class="g ln"><span class="h">' + x.alarme + '</span><span class="c"><b>' + esc(x.cliente) + tel(x) + '</b><small>' + (quem(x) ? esc(quem(x)) + ' · ' : '') + esc(x.veic) + ' · ' + esc(x.zona) + '</small></span><span>' + x.enviado + '</span><span>' + (x.chegou || '—') + '</span><span>' + (x.fim || '—') + '</span><span class="tot">' + (x.fim ? dur(x.enviado, x.fim) + ' min' : '—') + '</span>' + selo(x) + '</div>';
     }).join('');
     var C = {}; L.forEach(function (x) { var c = C[x.cliente] || (C[x.cliente] = { c: x.cliente, n: 0 }); c.n++; });
     var locais = Object.keys(C).map(function (k) { return C[k]; }).filter(function (c) { return c.n > 1; }).sort(function (a, b) { return b.n - a.n; });
