@@ -58,6 +58,8 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
 .aviso .acao small { display: block; margin-top: 2px; font-size: 17px; font-weight: 600; color: var(--muted); }
 .ult { background: var(--card); border: 3px solid var(--line); border-radius: 18px; padding: 18px 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 30px; }
 .ult.ok { border-color: var(--good); } .ult.bad { border-color: var(--bad); } .ult.meio { border-color: var(--warn); }
+.ult.semcontato { border-color: var(--bad); animation: semcontato 1s ease-in-out infinite; }
+@keyframes semcontato { 0%, 100% { background-color: var(--card); box-shadow: 0 0 0 0 rgba(214,57,43,.7); } 50% { background-color: var(--badbg2); box-shadow: 0 0 0 9px rgba(214,57,43,0); } }
 .ult.calmo { display: block; text-align: center; border-color: var(--good); padding: 22px 28px; }
 .ult.calmo .lb { font-size: 30px; } .ult.calmo #cron { display: block; font-size: 112px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; } .ult.calmo #cron small { font-size: 36px; font-weight: 700; color: var(--muted); margin: 0 22px 0 8px; }
 .ult.calmo .rec { margin: 6px 0 12px; } .ult.calmo .cap { font-size: 19px; font-weight: 600; color: var(--muted); }
@@ -360,7 +362,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
       return '<svg class="tel ' + (ok ? 'sim' : 'nao') + '" viewBox="0 0 24 24" aria-hidden="true"><title>' + (ok ? 'Houve tentativa de contato' : 'Não houve tentativa de contato') + '</title><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>'; };
     /* no destaque grande: ícone + frase, verde se tentaram contato, vermelho se não */
     var telLinha = function (x) { if (x.tent === undefined || x.tent === null) return ''; var ok = x.tent > 0;
-      return '<div class="contato ' + (ok ? 'sim' : 'nao') + '">' + tel(x).replace('class="tel ', 'class="tel big ') + '<span>' + (ok ? 'Houve tentativa de contato' + (x.tent > 1 ? ' (' + x.tent + ' vezes)' : '') : 'Não houve tentativa de contato') + '</span></div>'; };
+      return '<div class="contato ' + (ok ? 'sim' : 'nao') + '">' + tel(x).replace('class="tel ', 'class="tel big ') + '<span>' + (ok ? 'Houve tentativa de contato' + (x.tent > 1 ? ' (' + x.tent + ' vezes)' : '') : 'Não houve tentativa de contato com o cliente') + '</span></div>'; };
     var selo = function (x) { if (central(x)) return '<span class="st meio"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.13em;margin-right:.35em"><path fill="currentColor" d="M12 2 1 21h22L12 2zm1 16h-2v-2h2v2zm0-4h-2V9h2v5z"/></svg>Fechado pela central<small>Relatado problema</small></span>';
       return '<span class="st ' + cor(x) + '">' + rotulo(x) + (x.motivo ? '<small>' + esc(x.motivo) + '</small>' : '') + '</span>'; };
     var porFim = feitos.slice().sort(function (a, b) { return op(b.fim).localeCompare(op(a.fim)); });
@@ -377,7 +379,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     else {
       var p = function (nome, h, antes) { return '<div class="passo ' + (h ? 'ok' : '') + '">' + nome + '<b>' + (h || '—') + (h && antes ? '<small>+' + dur(antes, h) + ' min</small>' : '') + '</b></div>'; };
       var junto = u.saiu && u.chegou && u.saiu === u.chegou;
-      $('#ult').innerHTML = '<div class="ult ' + cor(u) + '"><div style="min-width:0"><div class="lb">' + (ab ? 'Em andamento agora' + (andamento.length > 1 ? ' (' + andamento.length + ' em aberto)' : '') : 'Último deslocamento') + ' · alarme às ' + u.alarme + '</div><h2>' + esc(u.cliente) + pcTag(u) + '</h2><div class="z">' + esc((u.zonas || [u.zona]).join(' · ')) + '</div>' + telLinha(u) +
+      $('#ult').innerHTML = '<div class="ult ' + cor(u) + (ab && u.tent === 0 ? ' semcontato' : '') + '"><div style="min-width:0"><div class="lb">' + (ab ? 'Em andamento agora' + (andamento.length > 1 ? ' (' + andamento.length + ' em aberto)' : '') : 'Último deslocamento') + ' · alarme às ' + u.alarme + '</div><h2>' + esc(u.cliente) + pcTag(u) + '</h2><div class="z">' + esc((u.zonas || [u.zona]).join(' · ')) + '</div>' + telLinha(u) +
         '<div class="ag ' + (quem(u) ? '' : 'nao') + '">' + (quem(u) ? 'Agente: ' + esc(quem(u)) + ' · ' + esc(u.veic) : esc(u.veic) + (D.demo || ab ? '' : ' · agente não registrado (sem checklist)')) + '</div></div>' +
         '<div class="t"><b>' + (ab ? passados(u) : dur(u.enviado, u.fim)) + ' min</b><span class="cap">' + (ab ? 'desde o alarme' : 'do envio até encerrar') + '</span>' + selo(u) + '</div>' +
         '<div class="passos">' + p('Enviado', u.enviado) + p('Saiu', u.saiu, u.enviado) + p('Chegou', u.chegou, u.saiu || u.enviado) + p('Encerrou', u.fim, u.chegou || u.saiu || u.enviado) + '</div>' +
