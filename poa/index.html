@@ -73,6 +73,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
 /* recorde batido: selo dourado e contando junto com o cronômetro de cima */
 .selo.novo { border-color: var(--good); background: var(--okbg); } .selo.novo svg, .selo.novo .tit { color: var(--good); } .selo.novo b { border-left-color: rgba(62,207,134,.35); }
 @media (max-width: 900px), (orientation: portrait) { .ult.calmo .lb { font-size: 18px; } .ult.calmo #cron { font-size: 46px; white-space: normal; } .ult.calmo #cron small { font-size: 18px; margin: 0 8px 0 3px; } .selo { gap: 12px; padding: 10px 14px; flex-wrap: wrap; justify-content: center; } .selo svg { width: 28px; height: 28px; } .selo .tit { font-size: 13px; } .selo .det { font-size: 13px; } .selo b { font-size: 30px; padding-left: 12px; } .selo b small { font-size: 14px; } }
+#ult.fade { animation: entra .8s ease; } @keyframes entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .ult.vazio { display: block; font-size: 28px; color: var(--muted); font-weight: 700; }
 .ult h2 { margin: 2px 0; font-size: 42px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ult .z { font-size: 24px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -246,6 +247,9 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
       '<div class="acao"><b>Abrir OS de manutenção</b><small>no próximo deslocamento neste setor' + (osLista.length > 1 ? ' · ' + (osI % osLista.length + 1) + ' de ' + osLista.length : '') + '</small></div></div>';
   }
   setInterval(function () { osI++; aviso(); }, 8000);
+  /* vários em aberto: o cartão grande troca de 8 em 8 segundos, com esmaecer suave */
+  var rot = 0;
+  setInterval(function () { if (!D || !D.lista) return; var n = D.lista.filter(function (x) { return !x.fim; }).length; if (n < 2) { rot = 0; return; } rot = (rot + 1) % n; pinta(); var e = document.getElementById('ult'); if (e) { e.classList.remove('fade'); void e.offsetWidth; e.classList.add('fade'); } }, 8000);
   /* acionamentos de teste não contam (pedido do usuário em 08/12/2026): cliente e total do relatório, por dia */
   var CADASTRO_TESTE = 'adriano vieira - teste', TESTES = {}; /* desde 09/12 o coletor já exclui o PC 7499 do histórico; descontar aqui de novo contaria o teste em dobro */
   function semTestes() {
@@ -368,7 +372,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     var porFim = feitos.slice().sort(function (a, b) { return op(b.fim).localeCompare(op(a.fim)); });
     /* havendo deslocamento em aberto, o destaque é dele (o mais recente), não do último encerrado */
     var ab = andamento.slice().sort(function (a, b) { return op(b.alarme).localeCompare(op(a.alarme)); })[0];
-    var u = ab || porFim[0];
+    var ordA = andamento.slice().sort(function (a, b) { return op(b.alarme).localeCompare(op(a.alarme)); }); if (rot >= ordA.length) rot = 0; var u = ab ? ordA[rot] : porFim[0];
     var passados = function (x) { var d = new Date(D.dia + 'T' + x.alarme + ':00'); if (x.alarme < '07:00') d.setDate(d.getDate() + 1); return Math.max(0, Math.floor((Date.now() - d) / 60000)); };
     calmoDesde = desdeQuando();
     if (calmoDesde) {
@@ -379,7 +383,7 @@ header h1 small { font-size: 24px; font-weight: 600; color: var(--muted); margin
     else {
       var p = function (nome, h, antes) { return '<div class="passo ' + (h ? 'ok' : '') + '">' + nome + '<b>' + (h || '—') + (h && antes ? '<small>+' + dur(antes, h) + ' min</small>' : '') + '</b></div>'; };
       var junto = u.saiu && u.chegou && u.saiu === u.chegou;
-      $('#ult').innerHTML = '<div class="ult ' + cor(u) + (ab && u.tent === 0 ? ' semcontato' : '') + '" data-pc="' + esc(u.pc || '') + '"><div style="min-width:0"><div class="lb">' + (ab ? 'Em andamento agora' + (andamento.length > 1 ? ' (' + andamento.length + ' em aberto)' : '') : 'Último deslocamento') + ' · alarme às ' + u.alarme + '</div><h2>' + esc(u.cliente) + pcTag(u) + '</h2><div class="z">' + esc((u.zonas || [u.zona]).join(' · ')) + '</div>' + telLinha(u) +
+      $('#ult').innerHTML = '<div class="ult ' + cor(u) + (ab && u.tent === 0 ? ' semcontato' : '') + '" data-pc="' + esc(u.pc || '') + '"><div style="min-width:0"><div class="lb">' + (ab ? 'Em andamento agora' + (andamento.length > 1 ? ' (' + (rot + 1) + ' de ' + andamento.length + ' em aberto)' : '') : 'Último deslocamento') + ' · alarme às ' + u.alarme + '</div><h2>' + esc(u.cliente) + pcTag(u) + '</h2><div class="z">' + esc((u.zonas || [u.zona]).join(' · ')) + '</div>' + telLinha(u) +
         '<div class="ag ' + (quem(u) ? '' : 'nao') + '">' + (quem(u) ? 'Agente: ' + esc(quem(u)) + ' · ' + esc(u.veic) : esc(u.veic) + (D.demo || ab ? '' : ' · agente não registrado (sem checklist)')) + '</div></div>' +
         '<div class="t"><b>' + (ab ? passados(u) : dur(u.enviado, u.fim)) + ' min</b><span class="cap">' + (ab ? 'desde o alarme' : 'do envio até encerrar') + '</span>' + selo(u) + '</div>' +
         '<div class="passos">' + p('Enviado', u.enviado) + p('Saiu', u.saiu, u.enviado) + p('Chegou', u.chegou, u.saiu || u.enviado) + p('Encerrou', u.fim, u.chegou || u.saiu || u.enviado) + '</div>' +
