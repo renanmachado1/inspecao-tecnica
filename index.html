@@ -38,6 +38,7 @@ ul{list-style:none}b,strong{font-weight:700}
 #palco{position:fixed;inset:0;overflow:hidden;overflow:clip;background:var(--bg)}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--sc,1));overflow:hidden;overflow:clip}
 .seco *,.seco *::before,.seco *::after{transition:none!important}
+#tarja{position:absolute;left:0;right:0;top:0;height:28px;background:var(--tfora);color:var(--fora);font-size:20px;font-weight:700;line-height:27px;text-align:center}#tarja[hidden]{display:none}
 header{position:absolute;left:56px;right:56px;top:24px;display:flex;align-items:center;gap:20px;height:64px;font-size:25px;font-weight:500;color:var(--mut);white-space:nowrap}
 header strong{font-size:41px;color:var(--ink);letter-spacing:-.015em}header>span:nth-child(2){font-size:28px}
 .espera #esq,.espera #lado{visibility:hidden}
@@ -179,7 +180,7 @@ section.some{height:0!important;margin-top:0!important;opacity:0;border-color:tr
 /* ---------- celular em pé: uma coluna ---------- */
 .estreito,.estreito body{height:auto;overflow:visible;overflow-x:hidden}
 .estreito #palco{position:static;overflow:visible}.estreito #stage{position:relative;left:0;top:0;width:720px;height:auto;transform:none;zoom:var(--sc,1);padding-bottom:22px}
-.estreito header{position:relative;left:0;right:0;top:0;height:auto;margin:22px 28px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:baseline}.estreito .dir{display:contents}.estreito #hora{grid-area:1/3}.estreito #lido,.estreito #tempo{grid-column:1/-1;justify-self:start}
+.estreito #tarja{position:static;height:42px;font-size:25px;line-height:41px}.estreito header{position:relative;left:0;right:0;top:0;height:auto;margin:22px 28px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:baseline}.estreito .dir{display:contents}.estreito #hora{grid-area:1/3}.estreito #lido,.estreito #tempo{grid-column:1/-1;justify-self:start}
 .estreito #esq,.estreito #lado{position:relative;left:0;right:0;top:0;width:664px;height:auto;margin:0 28px}
 .estreito #dia{height:auto;padding:262px 0 20px}.estreito #meio{position:static;width:auto;height:auto}.estreito #bl{margin-top:0}.estreito #leg{flex-wrap:wrap}.estreito #leg1{display:flex;flex-wrap:wrap;gap:4px 22px}.estreito #leg1 span+span{margin-left:0}
 .estreito h1{position:absolute;left:var(--xm);top:26px;font-size:37px;line-height:44px}.estreito h1 span{display:block;margin:0;font-size:25px;line-height:32px}
@@ -196,7 +197,7 @@ section.some{height:0!important;margin-top:0!important;opacity:0;border-color:tr
 </style>
 </head>
 <body class="espera">
-<div id="palco"><div id="stage">
+<div id="palco"><div id="stage"><div id="tarja" hidden>Meta do mês ultrapassada</div>
   <header><strong>Inspeção Técnica</strong><span>Uruguaiana</span><div class="dir"><span id="tempo"></span><span id="lido"></span><span id="hora" class="rolo"></span></div></header>
   <div id="esq">
     <div id="dia">
@@ -229,7 +230,7 @@ section.some{height:0!important;margin-top:0!important;opacity:0;border-color:tr
 <script>
 {
 /* a versão aparece no canto de baixo, à direita: subir a cada publicação */
-const VERSAO='2.1';
+const VERSAO='2.2';
 /* preenchido pelo montar-tela-2.js: endereço do banco, posição da cidade e a base por hora (cifrada com a chave do link) */
 const TELA={"url":"https://hflumcroobqohvkudyyp.supabase.co","key":"sb_publishable_vv5gU2w-V47myuMFBLc2FQ__KsMukOd","rpc":"painel_ler","lat":-29.7547,"lon":-57.0881,"metas":{"2027-01":850},"base":"7gGXEJNlQo6haabv2qmYVLd4cHNWUd8isn3Bv9b81nHNovvYoCRvchri5BGQp5qFdyMzoliHLJGzfO/WQkCdio9CqekiCXsvpn/P41jG1k4t4+5DpdfMKfmtIgImQ77ccUjERLcwTkE3hkvlvVEnJHjuZNPv57Zp/sUbqyIzzw5EGOXltL7gL+5g+70X8tmffUoUIb3AmHDiPIuApcfLue2EBnvNUW5T/iL9DTiiq4J5pJX236vZf6E1r5to12s4aAZqJZLrBmKMl1skzeGarjKo8b56eIWlMYTPAdsJaXh3/TGXZKsXOuURyt33zYE9OAq8iSdm47BWiqzMW3rvJXV49cEH0UqQdj1UxtbblF5Zbwbd+BQ0pgVS0rMuZKWsTBDD/BDFjHez8xXnnkqg/2/qrzpaUN/Q6Ual3V/9uQet1YJZ3naFdMhndp+3YM4tVbrmZfpnpMI="};
 const LIMITE=8; /* minutos sem leitura nova para avisar "parado" */
@@ -328,6 +329,8 @@ function abertura(){if(seco)return;const an=(es,k,d,p,u)=>[...es].forEach((e,i)=
 const ORD=[...Array(24)].map((_,i)=>(7+i)%24),gh=$('#gh'),gm=$('#gm'),fx=cria('div','ag'),pct=v=>v*100+'%';fx.style.width=pct(1/24);gh.append(fx);
 const ch=ORD.map((h,i)=>{const n=cria('div','bn'),b=cria('div','bh'),q=cria('span','q');n.style.cssText=`left:calc(${pct(i/24)} + 2px);width:calc(${pct(1/24)} - 4px)`;b.style.cssText=`left:calc(${pct(i/24)} + 5px);width:calc(${pct(1/24)} - 10px)`;q.style.left=pct((i+.5)/24);gh.append(n,b,q);return{h,n,b,q}});
 const eh=[7,12,18,0,6].map(h=>{const e=cria('span','',h+'h');e._i=ORD.indexOf(h);e.style.cssText=`left:clamp(14px,${pct((e._i+.5)/24)},calc(100% - 16px));bottom:0`;gh.append(e);return e}),ea=cria('span');ea.style.bottom=0;gh.append(ea);
+/* cor do dia: perto da meta é clara; quanto mais passa, laranja até vermelho; quanto menos tem, azul mais forte */
+const tomDia=(v,m)=>{if(v==null)return'var(--normal)';if(!m)return'var(--azul)';const x=(v-m)/m,mix=(a,p,b)=>`color-mix(in srgb,var(--${a}) ${Math.round(p*100)}%,var(--${b}))`;if(x<=0)return mix('azul',.42+.58*Math.min(1,-x/.45),'bg');return x<.4?mix('acima',.5+.5*x/.4,'bg'):mix('fora',Math.min(1,(x-.4)/.8),'acima')};
 let cd=[],em=[],lm,eho;
 function montaMes(n){S.dias=n;gm.replaceChildren();cd=[...Array(n)].map((_,i)=>{const b=cria('div','bh'),q=cria('span','q');b.style.cssText=`left:${pct(i/n)};width:calc(${pct(1/n)} - 4px)`;q.style.left=`calc(${pct((i+.5)/n)} - 2px)`;gm.append(b,q);return{b,q}});lm=cria('div','mt');
   em=[1,10,20,n].map(d=>{const e=cria('span','',d);e._d=d;e.style.cssText=`left:calc(${pct((d-.5)/n)} - 2px);bottom:0`;gm.append(e);return e});eho=cria('span');eho.style.bottom=0;gm.append(lm,eho)}
@@ -395,7 +398,7 @@ function pinta(){if(!D)return;S.t=relogio();
   const V24=DIR/24,xa=Math.max(100,Math.min(DIR-100,pos*V24+V24/2));ea.style.left=xa+'px';tx(ea,`<b>${S.parado?ha+'h':'agora'}</b>`+(NORMAL?`, normal ${n1(N[ha])}`:''),false);eh.forEach(e=>e.style.opacity=Math.abs((e._i+.5)*V24-xa)>130?1:0);
   /* frase: situação do dia, e de vez em quando o normal e o último */
   const valeT=T.filter(x=>!x.cen),ult=valeT.length?valeT.reduce((a,b)=>b.a>a.a?b:a):S.ult;S.desde=ult?ult.a:7*3600;
-  const f3=[S.x?`${S.x} sem detalhe`:ult?`último ${quando(ult.a)}`:n?'contando desde as 7h':'nenhum desde as 7h','var(--mut)'],pm=passou(n),resta=meta===0&&!n?S.meta-S.soma:null,f2=NORMAL?[`normal até agora: ${Math.round(esp)}`,'var(--mut)']:f3;frases=S.meta==null?[f2,f3,f2]:[pm?['meta do mês ultrapassada','var(--fora)']:resta!=null?[resta?`${resta>1?'restam':'resta'} ${resta} até a meta do mês`:'chegou na meta do mês','var(--perto)']:[diz(falta),`var(--${est})`],f2,f3];
+  const f3=[S.x?`${S.x} sem detalhe`:ult?`último ${quando(ult.a)}`:n?'contando desde as 7h':'nenhum desde as 7h','var(--mut)'],pm=passou(n),resta=meta===0&&!n?S.meta-S.soma:null,f2=NORMAL?[`normal até agora: ${Math.round(esp)}`,'var(--mut)']:f3;$('#tarja').hidden=!pm;frases=S.meta==null||pm?[f2,f3,f2]:[resta!=null?[resta?`${resta>1?'restam':'resta'} ${resta} até a meta do mês`:'chegou na meta do mês','var(--perto)']:[diz(falta),`var(--${est})`],f2,f3];
   if($('#frase')._st!==frases[0][0]){$('#frase')._st=frases[0][0];fr=0;ocio=0}gira($('#frase'),...(S.nota||frases[fr]));
   /* os outros números em destaque */
   const viu=(id,v,c)=>{const e=$(id),li=e.closest('li');li.className=c;if(rola(e,v))destaca(li)},ruim=sem+cen,nd=!L.length&&S.x;
@@ -409,9 +412,9 @@ function pinta(){if(!D)return;S.t=relogio();
   /* locais que repetiram: setor (cliente + zona) com 3 ou mais pede OS; com mais de um local, troca sozinho */
   const C={};L.forEach(x=>{const c=C[x.cli]||(C[x.cli]={c:x.cli,n:0,z:{}});c.n++;x.zonas.filter(Boolean).forEach(z=>c.z[z]=(c.z[z]||0)+1)});
   const rp=Object.values(C).filter(c=>c.n>1).map(c=>{const zs=Object.entries(c.z).filter(z=>z[1]>1).sort((a,b)=>b[1]-a[1]);return{...c,zs,os:zs.some(z=>z[1]>2)}}).sort((a,b)=>b.os-a.os||b.n-a.n);nrep=rp.length;
-  const M=D.motos||[],hoje=ymd(Date.now()),hRep=rp.length?(estreito?50+rp.length*58:109):0,hOl=M.length?46+M.length*40:0,hMes=estreito?460:600-hRep-hOl,A2=Math.max(0,hMes-282);
+  const M=[]/* troca de óleo das motos: tirada da tela a pedido do Renan em 26/12/2026 (para voltar: D.motos||[]) */,hoje=ymd(Date.now()),hRep=rp.length?(estreito?50+rp.length*58:109):0,hOl=M.length?46+M.length*40:0,hMes=estreito?460:600-hRep-hOl,A2=Math.max(0,hMes-282);
   $('#mes').style.height=hMes+'px';gm.style.height=A2+32+'px';gm.style.opacity=A2<30?0:1;
-  cd.forEach((c,i)=>{const v=V[i],hj=i===V.length-1;c.b.style.height=(v==null?3:Math.max(4,v/T2*A2))+'px';c.b.style.background=`var(--${v==null?'normal':MD!=null&&v>MD?'acima':'azul'})`;c.b.style.opacity=hj?.5:1;c.b.title=v==null?'':`${i+1}/${D.dia.slice(5,7)}: ${v}${hj?' até agora':''}`;let y=32+(v||0)/T2*A2+1;const yl=32+(MD||0)/T2*A2;if(MD!=null&&y<yl+3&&y+25>yl)y=yl+3;c.q.style.bottom=y+'px';c.q.style.marginLeft=hj&&v>9?'8px':'';tx(c.q,hj||i===mx?String(v):'',false)});lm.style.bottom=32+(MD||0)/T2*A2+'px';lm.style.display=MD==null?'none':'';
+  cd.forEach((c,i)=>{const v=V[i],hj=i===V.length-1;c.b.style.height=(v==null?3:Math.max(4,v/T2*A2))+'px';c.b.style.background=tomDia(v,MD);c.b.style.opacity=hj?.5:1;c.b.title=v==null?'':`${i+1}/${D.dia.slice(5,7)}: ${v}${hj?' até agora':''}`;let y=32+(v||0)/T2*A2+1;const yl=32+(MD||0)/T2*A2;if(MD!=null&&y<yl+3&&y+25>yl)y=yl+3;c.q.style.bottom=y+'px';c.q.style.marginLeft=hj&&v>9?'8px':'';tx(c.q,hj||i===mx?String(v):'',false)});lm.style.bottom=32+(MD||0)/T2*A2+'px';lm.style.display=MD==null?'none':'';
   tx(eho,`<b>${outro?S.dd:'hoje'}</b>`,false);eho.style.left=`min(calc(100% - 30px),max(26px,calc(${pct((V.length-.5)/S.dias)} - 2px)))`;em.forEach(e=>e.style.opacity=Math.abs(e._d-V.length)>2?1:0);
   const li=c=>`<li class="${c.os?'os':''}"><span><b>${c.c}</b><small><i>${c.zs.length?(c.os?c.zs[0][0]:c.zs.map(z=>z[0]+(c.zs.length>1?' '+z[1]+'x':'')).join(' · ')):'em setores diferentes'}</i>${c.os?'<u>· abrir OS na próxima ida</u>':''}</small></span><strong>${c.n}x</strong></li>`;
   $('#rep').classList.toggle('some',!rp.length);$('#rep').style.height=hRep+'px';const ir=S.irep%Math.max(1,rp.length);if(rp.length){tx($('#repl'),estreito?rp.map(li).join(''):li(rp[ir]));tx($('#repp'),estreito?'':pontos(rp.length,ir),false)}
