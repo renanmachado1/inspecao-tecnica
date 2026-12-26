@@ -67,14 +67,14 @@ h1{font-size:41px;font-weight:700;line-height:50px;letter-spacing:-.015em;white-
 #bl{position:relative;height:96px;margin-top:40px}
 .bk{position:absolute;left:0;top:0;transition:transform .7s var(--e),width .7s var(--e)}
 .bk i{display:block;height:96px;border-radius:7px;background:var(--azul);transition:background-color .6s}
-.bk.vaz i{background:var(--livre);transition-delay:calc(var(--i)*45ms)}.bk.cen i{background:var(--cinza)}.bk.sem,.bk.meio{--p:var(--azul)}.bk.alem{--p:var(--fora)}.bk.alem i{background:var(--fora)}
-/* vazado = sem comprovação; pela metade = falta foto */
-.bk.sem i{background:none;border:var(--bw,5px) solid var(--p)}.bk.meio i{background:linear-gradient(to top,var(--p) 50%,transparent 50%);border:var(--bw,5px) solid var(--p)}
+.bk.vaz i{background:var(--livre);transition-delay:calc(var(--i)*45ms)}.bk.cen i{background:var(--cinza)}.bk.sem,.bk.meio,.bk.sd{--p:var(--azul)}.bk.alem{--p:var(--fora)}.bk.alem i{background:var(--fora)}
+/* vazado = sem comprovação; pela metade = falta foto; hachurado = contado, mas ainda sem detalhe */
+.bk.sd i{background:repeating-linear-gradient(135deg,var(--p) 0 4px,transparent 4px 12px)}.bk.sem i{background:none;border:var(--bw,5px) solid var(--p)}.bk.meio i{background:linear-gradient(to top,var(--p) 50%,transparent 50%);border:var(--bw,5px) solid var(--p)}
 .bk.abr i{animation:respira 1.3s ease-in-out infinite alternate}@keyframes respira{from{opacity:.3}to{opacity:.66}}
 #risco{position:absolute;left:0;top:-38px;width:6px;height:142px;border-radius:3px;background:var(--ink);transition:transform .9s cubic-bezier(.3,1.5,.5,1);z-index:2}
 #risco>b{position:absolute;left:17px;top:-4px;font-size:28px;line-height:32px;white-space:pre;display:flex;width:max-content}#risco .rolo{flex:none}#risco.esq>b{left:auto;right:17px}
 #leg{display:flex;justify-content:space-between;font-size:25px;font-weight:500;line-height:32px;margin-top:16px;color:var(--mut);white-space:nowrap}
-#leg1 span+span{margin-left:24px}#leg1.mt5{font-size:22px}#leg1.mt5 span+span{margin-left:16px}.cx{display:inline-block;width:18px;height:18px;border-radius:4px;margin-right:9px;background:var(--azul);vertical-align:-1px}.cx.a{opacity:.48}.cx.no{background:var(--normal)}.cx.cz{background:var(--cinza)}.cx.se{background:none;border:4px solid var(--azul)}.cx.me{background:linear-gradient(to top,var(--azul) 50%,transparent 50%);border:3px solid var(--azul)}
+#leg1 span+span{margin-left:24px}#leg1.mt5{font-size:22px;flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:0 16px}#leg1.mt5 span+span{margin-left:0}.cx{display:inline-block;width:18px;height:18px;border-radius:4px;margin-right:9px;background:var(--azul);vertical-align:-1px}.cx.a{opacity:.48}.cx.no{background:var(--normal)}.cx.cz{background:var(--cinza)}.cx.se{background:none;border:4px solid var(--azul)}.cx.sd{background:repeating-linear-gradient(135deg,var(--azul) 0 3px,transparent 3px 6px)}.cx.me{background:linear-gradient(to top,var(--azul) 50%,transparent 50%);border:3px solid var(--azul)}
 #leg2{color:var(--bom);font-weight:700;display:flex;align-items:center;gap:8px}#leg2 svg{width:25px;height:25px;animation:desce 1.9s ease-in-out infinite}@keyframes desce{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
 /* anúncio em cima do título: +1, dia fechado */
 #anun{position:absolute;left:0;right:0;top:-2px;height:118px;pointer-events:none}.an{position:absolute;inset:0;border-radius:14px;background:var(--c);color:#fff;display:flex;align-items:center;gap:26px;padding:0 26px 0 24px;z-index:5}
@@ -84,12 +84,14 @@ h1{font-size:41px;font-weight:700;line-height:50px;letter-spacing:-.015em;white-
 .vd{position:absolute;left:0;top:0;font-size:var(--fn,404px);font-weight:700;display:flex;transform-origin:0 0;z-index:9;white-space:nowrap}.vd span{flex:none;display:grid;justify-items:center;width:var(--dw,222px);height:.8em}.vd b{font-weight:inherit;line-height:1.2;margin-top:var(--dy,-81px)}
 
 /* ---------- os outros números: menores, em destaque ---------- */
-#faixa{position:absolute;left:0;top:352px;width:1200px;height:116px;display:grid;grid-template-columns:272px 322px 270px 288px;gap:16px}
+#faixa{position:absolute;left:0;top:352px;width:1200px;height:116px;display:grid;grid-template-columns:272px 322px 270px 288px;gap:16px;transition:grid-template-columns .7s var(--e)}
+/* mês acima da meta: o último quadro vira o ponto de atenção */
+#faixa.passou{grid-template-columns:250px 322px 256px 324px}.nb .ale{display:none;flex:none;width:64px;height:64px;margin:0 14px -6px 3px}.passou .ale{display:block}.passou #f4c{font-size:22px}
 #faixa li,.til{position:relative;overflow:hidden;border-radius:14px;background:var(--tile);white-space:nowrap;transition:background-color .6s}#faixa li{padding:11px 20px 0}
 .ruim{background:var(--tfora)!important;--f:var(--fora)}.bem{background:var(--tbom)!important;--f:var(--bom)}.alerta{background:var(--tperto)!important;--f:var(--perto)}
 #faixa li::after{content:"";position:absolute;inset:0;background:var(--f,var(--azul));opacity:0}
 .nb{font-size:82px;font-weight:700;letter-spacing:-.045em;line-height:68px;height:68px;display:flex;align-items:baseline;margin-left:-4px;transition:color .6s}.ruim .nb{color:var(--fora)}.bem .nb{color:var(--bom)}
-.nb small{font-size:29px;line-height:1;font-weight:600;letter-spacing:0;color:var(--mut);margin-left:11px}.nb small:first-child{margin:0 5px 0 4px}.semeta small{display:none}#f1u{font-size:24px;letter-spacing:-.01em}
+.nb small{font-size:29px;line-height:1;font-weight:600;letter-spacing:0;color:var(--mut);margin-left:11px}.nb small.ate{margin:0 5px 0 4px}.semeta small{display:none}#f1u{font-size:24px;letter-spacing:-.01em}
 #faixa p{font-size:25px;font-weight:500;line-height:30px;color:var(--mut)}
 
 /* ---------- direita ---------- */
@@ -205,7 +207,7 @@ section.some{height:0!important;margin-top:0!important;opacity:0;border-color:tr
       <li><div class="nb"><span class="rolo" id="f1"></span><small id="f1u"></small></div><p id="f1c"></p></li>
       <li><div class="nb"><span class="rolo" id="f2"></span><small id="f2u"></small></div><p>sem tentativa de contato</p></li>
       <li><div class="nb"><span class="rolo" id="f3"></span><small id="f3u"></small></div><p>média até encerrar</p></li>
-      <li><div class="nb"><small>até</small><span class="rolo" id="f4"></span><small>por dia</small></div><p>meta revisada</p></li>
+      <li><div class="nb"><svg class="ale" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 8 4 57h56L32 8z"/><path d="M32 26v14M32 48.5v.5"/></svg><small class="ate">até</small><span class="rolo" id="f4"></span><small>por dia</small></div><p id="f4c">meta revisada</p></li>
     </ul>
     <div id="baixo">
       <section id="and"><h2><div>Em andamento<b id="andn"></b></div><span id="andq"></span></h2><p class="nada" id="nada"></p><div id="ativos"></div></section>
@@ -227,9 +229,9 @@ section.some{height:0!important;margin-top:0!important;opacity:0;border-color:tr
 <script>
 {
 /* a versão aparece no canto de baixo, à direita: subir a cada publicação */
-const VERSAO='2.0';
+const VERSAO='2.1';
 /* preenchido pelo montar-tela-2.js: endereço do banco, posição da cidade e a base por hora (cifrada com a chave do link) */
-const TELA={"url":"https://hflumcroobqohvkudyyp.supabase.co","key":"sb_publishable_vv5gU2w-V47myuMFBLc2FQ__KsMukOd","rpc":"painel_ler","lat":-29.7547,"lon":-57.0881,"metas":{},"base":"7gGXEJNlQo6haabv2qmYVLd4cHNWUd8isn3Bv9b81nHNovvYoCRvchri5BGQp5qFdyMzoliHLJGzfO/WQkCdio9CqekiCXsvpn/P41jG1k4t4+5DpdfMKfmtIgImQ77ccUjERLcwTkE3hkvlvVEnJHjuZNPv57Zp/sUbqyIzzw5EGOXltL7gL+5g+70X8tmffUoUIb3AmHDiPIuApcfLue2EBnvNUW5T/iL9DTiiq4J5pJX236vZf6E1r5to12s4aAZqJZLrBmKMl1skzeGarjKo8b56eIWlMYTPAdsJaXh3/TGXZKsXOuURyt33zYE9OAq8iSdm47BWiqzMW3rvJXV49cEH0UqQdj1UxtbblF5Zbwbd+BQ0pgVS0rMuZKWsTBDD/BDFjHez8xXnnkqg/2/qrzpaUN/Q6Ual3V/9uQet1YJZ3naFdMhndp+3YM4tVbrmZfpnpMI="};
+const TELA={"url":"https://hflumcroobqohvkudyyp.supabase.co","key":"sb_publishable_vv5gU2w-V47myuMFBLc2FQ__KsMukOd","rpc":"painel_ler","lat":-29.7547,"lon":-57.0881,"metas":{"2027-01":850},"base":"7gGXEJNlQo6haabv2qmYVLd4cHNWUd8isn3Bv9b81nHNovvYoCRvchri5BGQp5qFdyMzoliHLJGzfO/WQkCdio9CqekiCXsvpn/P41jG1k4t4+5DpdfMKfmtIgImQ77ccUjERLcwTkE3hkvlvVEnJHjuZNPv57Zp/sUbqyIzzw5EGOXltL7gL+5g+70X8tmffUoUIb3AmHDiPIuApcfLue2EBnvNUW5T/iL9DTiiq4J5pJX236vZf6E1r5to12s4aAZqJZLrBmKMl1skzeGarjKo8b56eIWlMYTPAdsJaXh3/TGXZKsXOuURyt33zYE9OAq8iSdm47BWiqzMW3rvJXV49cEH0UqQdj1UxtbblF5Zbwbd+BQ0pgVS0rMuZKWsTBDD/BDFjHez8xXnnkqg/2/qrzpaUN/Q6Ual3V/9uQet1YJZ3naFdMhndp+3YM4tVbrmZfpnpMI="};
 const LIMITE=8; /* minutos sem leitura nova para avisar "parado" */
 const $=(q,r=document)=>r.querySelector(q),cria=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -250,18 +252,22 @@ const relogio=()=>(Date.now()-zero)/1000,ymd=d=>new Date(d).toLocaleDateString('
 const quando=t=>{const d=ymd(zero+t*1000);return(d===ymd(Date.now())?'':d===ymd(Date.now()-864e5)?'ontem ':d.slice(8)+'/'+d.slice(5,7)+' ')+'às '+hm(t)};
 
 /* ---------- o que a tela mostra ---------- */
-const S={L:[],soma:0,meta:null,dd:1,dias:31,V:[],prev:0,al:null,nota:null,calmo:false,ult:null,desde:0,parado:false,rec:null,pag:0,irep:0,rap:false,t:0};
+const S={L:[],soma:0,meta:null,dd:1,dias:31,V:[],prev:0,al:null,nota:null,calmo:false,ult:null,desde:0,parado:false,rec:null,sd:{},x:0,pag:0,irep:0,rap:false,t:0};
 let real=[],pend=new Set(),virt=[],nomes={},seco=false,DW=222,slot={x:0,w:64},vis=3,off=0,ocio=0,fr=0,ocupado=false;
 const fila=[];
 /* a leitura do coletor vira a lista de deslocamentos do dia */
-function itens(lista){const vez={};return lista.filter(x=>!/^adriano vieira - teste$/i.test(x.cliente)).map(x=>{const k=x.pc+'|'+x.alarme,a=seg(x.alarme),h=v=>{if(!v)return null;const t=seg(v);return t<a-3600?t+86400:t};vez[k]=(vez[k]||0)+1;const id=k+'|'+vez[k];
+const TST=/^adriano vieira - teste$/i;
+function itens(lista){const vez={};return lista.filter(x=>!TST.test(x.cliente)).map(x=>{const k=x.pc+'|'+x.alarme,a=seg(x.alarme),h=v=>{if(!v)return null;const t=seg(v);return t<a-3600?t+86400:t};vez[k]=(vez[k]||0)+1;const id=k+'|'+vez[k];
   return{id:nomes[id]||id,chave:id,pc:esc(x.pc),cli:esc(x.cliente),zona:esc((x.zonas&&x.zonas.length?x.zonas:[x.zona]).join(' · ')),zonas:(x.zonas&&x.zonas.length?x.zonas:[x.zona]).map(esc),ag:esc(x.agente),veic:esc(x.veic),a,env:h(x.enviado),saiu:h(x.saiu),che:h(x.chegou),fim:h(x.fim),tent:x.tent??null,st:x.st,motivo:esc(x.motivo),cen:!!x.fim&&(!!x.central||x.motivo==='fechado pela central')}})}
 /* o deslocamento contado na hora do aviso e o da leitura são o mesmo quando o PC é igual e o alarme (ou o envio) bate */
 const casa=(x,v)=>x.pc===v.pc&&(Math.abs(x.a-v.a)<=900||!!x.env&&Math.abs(x.env-v.env)<=300);
-const junta=()=>{S.L=[...real.filter(x=>!pend.has(x.id)),...virt.filter(x=>!pend.has(x.id))]};
+/* S.sd: por PC, quantos o Sowill contou e o coletor não conseguiu abrir. S.x é a soma deles, sem repetir o que o aviso ao vivo já contou */
+const junta=()=>{S.L=[...real.filter(x=>!pend.has(x.id)),...virt.filter(x=>!pend.has(x.id))];S.x=Object.entries(S.sd).reduce((a,[p,n])=>{const v=virt.filter(x=>x.pc===p);return a+n-Math.min(v.length,n-Math.min(n,...v.map(x=>x.sd0||0)))},0)};
+const conta=()=>S.L.length+S.x;let sdEm={};
 
 /* a meta é um teto: quanto menos deslocamento, melhor. O que falta para a meta do mês, já descontando os de hoje, dividido pelos dias que faltam (hoje incluído) */
-const tetoDe=n=>S.meta==null?null:Math.max(0,Math.floor((S.meta-S.soma-n)/(S.dias-S.dd+1))),teto=()=>tetoDe(S.L.length),folga=()=>S.meta==null?null:teto()-S.L.length;
+/* com o mês já acima da meta não existe máximo do dia: a tela mostra quantos passaram */
+const passou=n=>S.meta==null?0:Math.max(0,S.soma+n-S.meta),tetoDe=n=>S.meta==null||passou(n)?null:Math.max(0,Math.floor((S.meta-S.soma-n)/(S.dias-S.dd+1))),teto=()=>tetoDe(conta()),folga=()=>{const m=teto();return m==null?null:m-conta()};
 const sit=f=>f==null?'ink':f>=3?'bom':f>=0?'perto':'fora',diz=f=>f==null?'':f>0?`${f} abaixo do máximo`:f===0?'chegou no máximo do dia':`${-f} acima do máximo`;
 const nota=(t,c)=>{S.nota=t?[t,`var(--${c})`]:null;fr=0;ocio=0};
 
@@ -288,11 +294,11 @@ function blocos(n,meta){const L=S.L,m=meta??0,N=Math.max(12,m+3,n+1),W=estreito?
   while(bl.length<tot){const e=cria('div','bk vaz','<i></i>');e._novo=1;e.style.setProperty('--i',bl.length);$('#bl').append(e);bl.push(e)}
   while(bl.length>tot)some(bl.pop(),[{opacity:1},{opacity:0}],500);
   $('#bl').style.setProperty('--bw',Math.max(1,Math.min(5,w/5))+'px');
-  bl.forEach((e,i)=>{const x=L[i],entrou=x&&!e._on;e._on=!!x;if(e._novo)e.style.transition='none';e.style.transform=`translateX(${i*(w+g)}px)`;e.style.width=w+'px';if(e._novo){void e.offsetWidth;e.style.transition='';e._novo=0}
-    e.className='bk '+(x?(!x.fim?'abr':x.cen?'cen':x.st==='sem'?'sem':x.st==='meio'?'meio':'fec'):'vaz')+(meta!=null&&i>=m?' alem':'');if(entrou&&!seco)e.firstChild.animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:650,easing:E})});
+  bl.forEach((e,i)=>{const x=L[i]||(i<n?{sd:1}:null),entrou=x&&!e._on;e._on=!!x;if(e._novo)e.style.transition='none';e.style.transform=`translateX(${i*(w+g)}px)`;e.style.width=w+'px';if(e._novo){void e.offsetWidth;e.style.transition='';e._novo=0}
+    e.className='bk '+(x?(x.sd?'sd':!x.fim?'abr':x.cen?'cen':x.st==='sem'?'sem':x.st==='meio'?'meio':'fec'):'vaz')+(meta!=null&&i>=m?' alem':'');if(entrou&&!seco)e.firstChild.animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:650,easing:E})});
   const r=$('#risco');r.style.display=meta==null?'none':'';r.style.transform=`translateX(${xr}px)`;r.className=xr+150>W?'esq':'';if(meta!=null)rola($('#mx'),meta);slot={x:n*(w+g),w}}
 /* o verde que sobra acende; se já passou, quem pisca é o excesso */
-function onda(){if(seco||S.meta==null)return;const n=S.L.length,m=teto();
+function onda(){const n=conta(),m=teto();if(seco||m==null)return;
   bl.slice(n,Math.max(n,m)).reverse().forEach((e,i)=>e.firstChild.animate([{transform:'none',backgroundColor:'var(--livre)'},{transform:'translateY(-13px)',backgroundColor:'var(--bom)',offset:.4},{transform:'none',backgroundColor:'var(--livre)'}],{duration:1000,delay:i*140,easing:'ease-in-out'}));
   bl.slice(m,n).forEach(e=>e.firstChild.animate([{opacity:1},{opacity:.3},{opacity:1}],{duration:900,iterations:2,easing:'ease-in-out'}))}
 /* a moto traz o bloco novo e volta */
@@ -331,8 +337,8 @@ montaMes(31);
 let BASE=null,NORMAL=null,diasBase=0;
 if(CHAVE&&TELA.base&&window.crypto&&crypto.subtle)(async()=>{try{const b=Uint8Array.from(atob(TELA.base),x=>x.charCodeAt(0)),h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(CHAVE)),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
   BASE=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))));normais();pinta()}catch(e){console.error(e)}})();
-function normais(){if(!D)return;let v={};try{v=JSON.parse(localStorage.getItem('porHora')||'{}');const c=Array(24).fill(0);real.forEach(x=>c[Math.floor(x.a/3600)%24]++);v[D.dia]={c,ate:D.lidoEm};Object.keys(v).sort().slice(0,-35).forEach(k=>delete v[k]);localStorage.setItem('porHora',JSON.stringify(v))}catch(e){}
-  if(!BASE)return;const base={...BASE};Object.keys(v).forEach(k=>{if(k<D.dia&&!base[k]&&new Date(v[k].ate)-new Date(k+'T06:30:00-03:00')>=864e5)base[k]=v[k].c});
+function normais(){if(!D)return;let v={};try{v=JSON.parse(localStorage.getItem('porHora')||'{}');const c=Array(24).fill(0);real.forEach(x=>c[Math.floor(x.a/3600)%24]++);v[D.dia]={c,ate:D.lidoEm,x:Object.values(S.sd).reduce((a,b)=>a+b,0)||undefined};Object.keys(v).sort().slice(0,-35).forEach(k=>delete v[k]);localStorage.setItem('porHora',JSON.stringify(v))}catch(e){}
+  if(!BASE)return;const base={...BASE};Object.keys(v).forEach(k=>{if(k<D.dia&&!base[k]&&!v[k].x&&new Date(v[k].ate)-new Date(k+'T06:30:00-03:00')>=864e5)base[k]=v[k].c});
   const ds=Object.keys(base).filter(k=>k<D.dia).sort().slice(-30);diasBase=ds.length;NORMAL=ds.length?[...Array(24)].map((_,h)=>ds.reduce((a,k)=>a+base[k][h],0)/ds.length):null}
 
 /* ---------- aviso do disparo ---------- */
@@ -371,7 +377,7 @@ function lista(fe){off=Math.max(0,Math.min(off,fe.length-vis));const box=$('#lin
 /* ---------- pintura ---------- */
 let fechados=[],frases=[['','var(--mut)']],nrep=0;
 function pinta(){if(!D)return;S.t=relogio();
-  const T=S.rap?real:S.L,abT=T.some(x=>!x.fim),L=S.L,n=L.length,ab=L.filter(x=>!x.fim).sort((a,b)=>b.a-a.a),fe=fechados=L.filter(x=>x.fim).sort((a,b)=>b.fim-a.fim||b.a-a.a);
+  const T=S.rap?real:S.L,abT=T.some(x=>!x.fim),L=S.L,n=conta(),ab=L.filter(x=>!x.fim).sort((a,b)=>b.a-a.a),fe=fechados=L.filter(x=>x.fim).sort((a,b)=>b.fim-a.fim||b.a-a.a);
   const meta=teto(),falta=folga(),cen=fe.filter(x=>x.cen).length,comp=fe.filter(x=>!x.cen&&x.st==='ok'),sem=fe.filter(x=>!x.cen&&x.st==='sem').length,meio=fe.filter(x=>!x.cen&&x.st==='meio').length,vale=L.filter(x=>!x.cen),bc=vale.filter(x=>x.tent!=null),sc=bc.filter(x=>x.tent===0).length,med=comp.length?Math.round(comp.reduce((a,x)=>a+dur(x.env,x.fim),0)/comp.length):null;
   S.parado=!((Date.now()-new Date(D.lidoEm))/60000<LIMITE);const outro=S.parado&&D.dia!==diaOp(),dl=ymd(D.lidoEm);
   $('#lido').className=S.parado?'parado':'';tx($('#lido'),(S.parado?'parado · ':'')+'atualizado '+(dl===ymd(Date.now())?'':'em '+dl.slice(8)+'/'+dl.slice(5,7)+' ')+'às '+D.lido,false);
@@ -380,21 +386,21 @@ function pinta(){if(!D)return;S.t=relogio();
   const st=$('#stage').style,num=$('#num'),est=sit(falta);st.setProperty('--dw',DW+'px');st.setProperty('--fn',FN+'px');st.setProperty('--xm',larg(n)+(estreito?24:VAO-6)+'px');st.setProperty('--wm',ESQ-larg(n)-(estreito?24:VAO-6)+'px');
   if(num._cor!==est){const de=num._cor||est;num._cor=est;num.style.setProperty('--c1',`var(--${de})`);num.style.setProperty('--c2',`var(--${est})`);if(!seco)num.animate([{'--nivel':'0%'},{'--nivel':'100%'}],{duration:1400,delay:650,fill:'backwards',easing:'cubic-bezier(.45,0,.3,1)'});if(est==='fora')pisca()}
   num.setAttribute('aria-label',n+' deslocamentos');rola(num,n,1000);blocos(n,meta);
-  const leg=[[comp.length,comp.length===1?'comprovado':'comprovados','cx','comprov.','ok'],[meio,'falta foto','cx me','falta foto'],[sem,'sem comprovação','cx se','sem comprov.'],[cen,'pela central','cx cz','central'],[ab.length,'em andamento','cx a',ab.length>1?'abertos':'aberto']].filter(x=>x[0]),q5=leg.length>4;$('#leg1').className=q5?'mt5':'';
+  const leg=[[comp.length,comp.length===1?'comprovado':'comprovados','cx','comprov.','ok'],[meio,'falta foto','cx me','falta foto'],[sem,'sem comprovação','cx se','sem comprov.'],[cen,'pela central','cx cz','central'],[ab.length,'em andamento','cx a',ab.length>1?'abertos':'aberto'],[S.x,'sem detalhe','cx sd','sem detalhe']].filter(x=>x[0]),q5=leg.length>4;$('#leg1').className=q5?'mt5':'';
   tx($('#leg1'),leg.length?leg.map(x=>`<span><i class="${x[2]}"></i>${x[0]} ${q5&&x[4]||(leg.length>3?x[3]:x[1])}</span>`).join(''):'nenhum até agora',false);$('#leg2').style.display=S.meta==null||leg.length>2?'none':'';
   /* ritmo por hora */
-  const H=Array(24).fill(0);L.forEach(x=>H[Math.floor(x.a/3600)%24]++);const N=NORMAL||Array(24).fill(0),tr0=Math.min(S.parado?seg(D.lido):S.t,30.99*3600),ha=Math.floor(tr0/3600)%24,pos=ORD.indexOf(ha),esp=ORD.slice(0,pos).reduce((a,h)=>a+N[h],0)+tr0%3600/3600*N[ha],dif=T.length-esp,R=!NORMAL?['','']:dif<=-2&&T.length<esp*.8?['calmo','bom']:dif>=2&&T.length>esp*1.2?['puxado','fora']:['normal',''],T1=Math.max(...N,...H,1),ALT=208;
+  const H=Array(24).fill(0);L.forEach(x=>H[Math.floor(x.a/3600)%24]++);const N=NORMAL||Array(24).fill(0),tr0=Math.min(S.parado?seg(D.lido):S.t,30.99*3600),ha=Math.floor(tr0/3600)%24,pos=ORD.indexOf(ha),esp=ORD.slice(0,pos).reduce((a,h)=>a+N[h],0)+tr0%3600/3600*N[ha],nT=T.length+S.x,dif=nT-esp,R=!NORMAL?['','']:dif<=-2&&nT<esp*.8?['calmo','bom']:dif>=2&&nT>esp*1.2?['puxado','fora']:['normal',''],T1=Math.max(...N,...H,1),ALT=208;
   $('#rit').className=R[1];tx($('#rit'),R[0]);tx($('#ritl'),'<i class="cx"></i>hoje'+(NORMAL?`<i class="cx no"></i>normal, ${Math.round(esp)} até agora`:''),false);fx.style.left=pct(pos/24);
   ch.forEach((c,i)=>{const a=N[c.h]/T1*ALT,b=H[c.h]/T1*ALT;c.n.style.height=a+'px';c.b.style.height=b+'px';c.n.title=c.b.title=`${c.h}h: normal ${n1(N[c.h])}${i<=pos?', hoje '+H[c.h]:''}`;c.q.style.bottom=32+Math.max(a,b)+2+'px';tx(c.q,H[c.h]?String(H[c.h]):'')});
   const V24=DIR/24,xa=Math.max(100,Math.min(DIR-100,pos*V24+V24/2));ea.style.left=xa+'px';tx(ea,`<b>${S.parado?ha+'h':'agora'}</b>`+(NORMAL?`, normal ${n1(N[ha])}`:''),false);eh.forEach(e=>e.style.opacity=Math.abs((e._i+.5)*V24-xa)>130?1:0);
   /* frase: situação do dia, e de vez em quando o normal e o último */
   const valeT=T.filter(x=>!x.cen),ult=valeT.length?valeT.reduce((a,b)=>b.a>a.a?b:a):S.ult;S.desde=ult?ult.a:7*3600;
-  const f3=[ult?`último ${quando(ult.a)}`:'nenhum desde as 7h','var(--mut)'],f2=NORMAL?[`normal até agora: ${Math.round(esp)}`,'var(--mut)']:f3;frases=S.meta==null?[f2,f3,f2]:[[diz(falta),`var(--${est})`],f2,f3];
+  const f3=[S.x?`${S.x} sem detalhe`:ult?`último ${quando(ult.a)}`:n?'contando desde as 7h':'nenhum desde as 7h','var(--mut)'],pm=passou(n),resta=meta===0&&!n?S.meta-S.soma:null,f2=NORMAL?[`normal até agora: ${Math.round(esp)}`,'var(--mut)']:f3;frases=S.meta==null?[f2,f3,f2]:[pm?['meta do mês ultrapassada','var(--fora)']:resta!=null?[resta?`${resta>1?'restam':'resta'} ${resta} até a meta do mês`:'chegou na meta do mês','var(--perto)']:[diz(falta),`var(--${est})`],f2,f3];
   if($('#frase')._st!==frases[0][0]){$('#frase')._st=frases[0][0];fr=0;ocio=0}gira($('#frase'),...(S.nota||frases[fr]));
   /* os outros números em destaque */
-  const viu=(id,v,c)=>{const e=$(id),li=e.closest('li');li.className=c;if(rola(e,v))destaca(li)},ruim=sem+cen;
-  viu('#f1',ruim,ruim?'ruim':'bem');tx($('#f1u'),sem&&cen?`${cen} da central`:'',false);tx($('#f1c'),cen&&!sem?(cen>1?'fechados':'fechado')+' pela central':'sem comprovação',false);
-  viu('#f2',bc.length||!n?sc:'—',sc?'ruim':bc.length||!n?'bem':'');tx($('#f2u'),bc.length?`de ${bc.length}`:'',false);viu('#f3',med??'—','');tx($('#f3u'),med==null?'':'min',false);viu('#f4',meta??'—','');$('#f4').parentNode.classList.toggle('semeta',meta==null);
+  const viu=(id,v,c)=>{const e=$(id),li=e.closest('li');li.className=c;if(rola(e,v))destaca(li)},ruim=sem+cen,nd=!L.length&&S.x;
+  viu('#f1',nd?'—':ruim,ruim?'ruim':nd?'':'bem');tx($('#f1u'),sem&&cen?`${cen} da central`:'',false);tx($('#f1c'),cen&&!sem?(cen>1?'fechados':'fechado')+' pela central':'sem comprovação',false);
+  viu('#f2',bc.length||!n?sc:'—',sc?'ruim':bc.length||!n?'bem':'');tx($('#f2u'),bc.length?`de ${bc.length}`:'',false);viu('#f3',med??'—','');tx($('#f3u'),med==null?'':'min',false);viu('#f4',pm||(meta??'—'),pm?'ruim':'');$('#f4').parentNode.classList.toggle('semeta',meta==null);$('#faixa').classList.toggle('passou',!!pm);tx($('#f4c'),pm?(pm>1?'deslocamentos':'deslocamento')+' fora da meta':'meta revisada',false);
   /* mês: a meta é até quanto pode ir */
   const PREV=D.mes.previsao||0,META=S.meta,MD=META==null?null:META/S.dias,soma=S.soma+n,tp=Math.max(PREV,META||0,soma,1),V=[...S.V,n],T2=Math.max(...V.map(v=>v||0),MD||0,1),mx=V.indexOf(Math.max(...V.map(v=>v??-1))),fc=S.V.filter(v=>v!=null),md=a=>a.reduce((x,y)=>x+y,0)/a.length,k=Math.min(7,Math.floor(fc.length/2)),tr=k>=3?Math.round((md(fc.slice(-k))/md(fc.slice(-2*k,-k))-1)*100):null;
   tx($('#mt'),MESES[+D.dia.slice(5,7)-1].replace(/^./,c=>c.toUpperCase())+`<span>${META==null?'sem meta informada':'meta: até '+n0(META)}</span>`,false);
@@ -411,12 +417,12 @@ function pinta(){if(!D)return;S.t=relogio();
   $('#rep').classList.toggle('some',!rp.length);$('#rep').style.height=hRep+'px';const ir=S.irep%Math.max(1,rp.length);if(rp.length){tx($('#repl'),estreito?rp.map(li).join(''):li(rp[ir]));tx($('#repp'),estreito?'':pontos(rp.length,ir),false)}
   $('#oleo').classList.toggle('some',!M.length);$('#oleo').style.height=hOl+'px';tx($('#olel'),M.map(m=>`<li class="${m.trocaEm===hoje?'novo':''}"><span>${esc(m.placa)}<small>trocado ${m.trocaEm===hoje?'hoje':m.trocaEm.slice(8)+'/'+m.trocaEm.slice(5,7)}, com ${n0(m.trocaKm)}</small></span><strong>${n0(m.trocaKm+1000)}</strong></li>`).join(''),false);
   /* cronômetro: 3 minutos depois do último encerramento; sem nenhum hoje, 30 minutos depois do último de fato (o fechado pela central não zera) */
-  S.calmo=!S.parado&&!abT&&(T.length?S.t-Math.max(...T.map(x=>x.fim))>=180:S.t-S.desde>=1800);
+  S.calmo=!S.parado&&!abT&&!S.x&&(T.length?S.t-Math.max(...T.map(x=>x.fim))>=180:S.t-S.desde>=1800);
   const te=(D.teste||[]).map(x=>({c:esc(x.cliente),f:new Date(x.fim)})).filter(x=>x.f>Date.now()).sort((a,b)=>a.f-b.f),calmo=S.calmo,q=estreito?ab.length:Math.min(2,ab.length),topo=calmo?(estreito?240:254):42+(q?q*AT+8:48),alt=484-(te.length?54:0);
-  $('#and').classList.toggle('some',calmo);$('#calmo').classList.toggle('some',!calmo);$('#and').style.height=topo+'px';$('#calmo').style.height=topo-14+'px';$('#nada').style.display=ab.length||abT?'none':'';tx($('#nada'),S.parado?`<b class="perto">Sem leitura nova desde as ${D.lido}</b>`:'Nenhum deslocamento em andamento',false);$('#ativos').style.height=q*AT+'px';
+  $('#and').classList.toggle('some',calmo);$('#calmo').classList.toggle('some',!calmo);$('#and').style.height=topo+'px';$('#calmo').style.height=topo-14+'px';$('#nada').style.display=ab.length||abT?'none':'';tx($('#nada'),S.parado?`<b class="perto">Sem leitura nova desde as ${D.lido}</b>`:S.x?`${S.x} sem detalhe, lendo no Sowill`:'Nenhum deslocamento em andamento',false);$('#ativos').style.height=q*AT+'px';
   vis=estreito?fe.length:Math.floor((alt-topo-44)/LN);$('#enc').classList.toggle('some',!estreito&&vis<1);vis=Math.max(1,vis);$('#enc').style.height=(estreito?44+vis*LN:alt-topo)+'px';$('#linhas').style.height=vis*LN+'px';
-  tx($('#cab'),`<strong>${fe.length?`Encerrados ${outro?'':'hoje'}<span>${fe.length}</span>`:'<span style="margin:0;font-size:27px">Nenhum encerrado desde as 7h</span>'}</strong>`+(fe.length?'<span>Enviado</span><span>Chegou</span><span>Encerrou</span><span>Tempo</span><span>Situação</span>':''),false);ativos(ab);lista(fe);
-  tx($('#cul'),ult?`último ${quando(ult.a)}${ult.cli?' · '+ult.cli:''}`:'',false);
+  tx($('#cab'),`<strong>${fe.length?`Encerrados ${outro?'':'hoje'}<span>${fe.length}</span>`:S.x?'':'<span style="margin:0;font-size:27px">Nenhum encerrado desde as 7h</span>'}</strong>`+(fe.length?'<span>Enviado</span><span>Chegou</span><span>Encerrou</span><span>Tempo</span><span>Situação</span>':''),false);ativos(ab);lista(fe);
+  tx($('#cul'),ult?`último ${quando(ult.a)}${ult.cli?' · '+ult.cli:''}`:'contando desde as 7h',false);
   $('#teste').classList.toggle('on',!!te.length);if(te.length){const i=te.map(x=>`<span><b>${x.c}</b> até ${pad(x.f.getHours())}:${pad(x.f.getMinutes())}</span>`).join(''),v=Math.max(1,Math.ceil(1100/(te.length*330)));tx($('#tri'),i.repeat(v*2),false);$('#tri').style.animationDuration=v*te.length*7+'s'}
   aviso();tic()}
 
@@ -444,15 +450,19 @@ async function abre(){const ids=real.map(x=>x.id),passoMs=Math.min(260,2600/Math
 
 /* ---------- leitura nova ---------- */
 function dadosDoDia(j){D=j;zero=new Date(j.dia+'T00:00:00').getTime();const mes=j.dia.slice(0,7),dias=new Date(+mes.slice(0,4),+mes.slice(5),0).getDate(),val={};(j.serie||[]).forEach(x=>{if(x[0].slice(0,7)===mes)val[+x[0].slice(8)]=x[1]});
-  if(dias!==S.dias)montaMes(dias);S.dd=+j.dia.slice(8);S.V=[...Array(S.dd-1)].map((_,i)=>val[i+1]??null);S.soma=j.mes.soma||0;S.meta=j.mes.meta??(TELA.metas||{})[mes]??null;S.rec=j.recorde?{m:j.recorde.min,d:(j.recorde.dia||'').split('-').reverse().slice(0,2).join('/')}:null;S.ult=j.ultimo?{a:(new Date(j.ultimo.replace(' ','T')+':00').getTime()-zero)/1000,cli:''}:null}
+  if(dias!==S.dias)montaMes(dias);S.dd=+j.dia.slice(8);S.V=[...Array(S.dd-1)].map((_,i)=>val[i+1]??null);S.soma=j.mes.soma||0;S.meta=j.mes.meta??(TELA.metas||{})[mes]??null;S.rec=j.recorde?{m:j.recorde.min,d:(j.recorde.dia||'').split('-').reverse().slice(0,2).join('/')}:null;
+  /* o "último" só vale se nenhum dia depois dele teve deslocamento: com dia sem leitura no meio, o tempo conta desde as 7h */
+  const tu=j.ultimo?new Date(j.ultimo.replace(' ','T')+':00').getTime():0,du=tu&&ymd(tu-7*3600e3);S.ult=tu&&!j.furo&&!(j.serie||[]).some(x=>x[0]>du&&x[0]<j.dia&&x[1]>0)?{a:(tu-zero)/1000,cli:''}:null;
+  const sd={};(Array.isArray(j.semdet)?j.semdet:[]).forEach(x=>{const p=esc(x.pc),n=Math.floor(+x.n)||0;if(n>0&&!TST.test(x.cliente||''))sd[p]=(sd[p]||0)+n});Object.keys(sd).forEach(p=>{if(sd[p]>(S.sd[p]||0))sdEm[p]=Date.now()});S.sd=sd}
 function recebe(j){const antes=document.body.classList.contains('espera')?null:D,vira=antes&&j.dia>antes.dia,L=()=>itens(j.lista);
   if(!antes){dadosDoDia(j);real=L();junta();normais();poe(abre);return}
   if(vira){poe(async()=>{if(j.dia<=D.dia)return;/* 7h: fecha o dia que passou e começa o novo */
-    const ont=(j.serie||[]).find(x=>x[0]===antes.dia),n=ont&&ont[1]!=null?ont[1]:S.L.length,mesmoMes=j.dia.slice(0,7)===antes.dia.slice(0,7);fechaDia(n,mesmoMes);nomes={};pend.clear();virt=[];dadosDoDia(j);S.prev=j.mes.previsao;real=L();junta();normais();pinta();await dorme(7200)});return}
-  dadosDoDia(j);
+    const ont=(j.serie||[]).find(x=>x[0]===antes.dia),n=ont&&ont[1]!=null?ont[1]:conta(),mesmoMes=j.dia.slice(0,7)===antes.dia.slice(0,7);fechaDia(n,mesmoMes);nomes={};pend.clear();virt=[];dadosDoDia(j);S.prev=j.mes.previsao;real=L();junta();normais();pinta();await dorme(7200)});return}
+  const era={...S.sd};dadosDoDia(j);
   /* o +1 mostrado na hora do aviso vira o deslocamento de verdade quando a leitura confirma; se ela não confirmar em 6 minutos, sai da conta */
   let ls=L();const sobra=[];virt.forEach(v=>{const x=ls.find(x=>!nomes[x.chave]&&casa(x,v));if(x){nomes[x.chave]=v.id;x.id=v.id}else if(Date.now()-v.em<360000)sobra.push(v)});virt=sobra;
-  const tinha=new Set([...real,...S.L].map(x=>x.id)),novos=ls.filter(x=>!tinha.has(x.id)).map(x=>x.id);real=ls;normais();if(!ocupado||!S.rap)S.prev=j.mes.previsao;
+  const tinha=new Set([...real,...S.L].map(x=>x.id)),/* o que já estava contado sem detalhe entra no lugar, sem cena e sem contar de novo */
+    novos=ls.filter(x=>!tinha.has(x.id)&&!((era[x.pc]||0)>(S.sd[x.pc]||0)&&era[x.pc]--)).map(x=>x.id);real=ls;normais();if(!ocupado||!S.rap)S.prev=j.mes.previsao;
   novos.forEach(i=>pend.add(i));junta();pinta();if(novos.length>3)poe(()=>mais(novos));else novos.forEach(i=>poe(()=>mais([i])))}
 async function carrega(){if(!CHAVE)return sinal('abra pelo link completo');try{const r=await fetch(TELA.url+'/rest/v1/rpc/'+TELA.rpc,{method:'POST',cache:'no-store',headers:{apikey:TELA.key,'Content-Type':'application/json'},body:JSON.stringify({p_chave:CHAVE})});if(!r.ok)throw new Error('banco respondeu '+r.status);const j=await r.json();
   if(!j)return sinal('sem dados');if(!D||j.lidoEm!==D.lidoEm)recebe(j)}catch(e){console.error(e);sinal('sem dados')}}
@@ -479,9 +489,9 @@ function vivo(){const lido=coletor?daLista():lerAntigo();if(ocupado)return;let a
   const k=x=>x?[x.tipo,x.pc,x.resp,x.mais,Math.round((x.ini||0)/9e3)].join():'';if(k(a)===k(S.al))return;const era=S.al&&S.al.tipo;S.al=a;const ok=a&&a.tipo==='ok';if(ok&&era!=='ok'){nota('não precisou deslocar','bom');setTimeout(onda,900)}else if(!ok&&S.nota)nota();pinta()}
 /* a central mandou a viatura: mostra o motivo, a moto traz o bloco e o dia sobe na hora; a leitura seguinte confere */
 function enviou(x){const n=x.tent||(x.contato?1:0),pc=x.pc;poe(async()=>{nota();S.al={tipo:n?'deslocar':'semcontato',pc,cli:x.cli,tent:n,ini:0};pinta();await dorme(2400);const a=x.ini?(x.ini-zero)/1000:relogio()-120,env=x.envio?(x.envio-zero)/1000:relogio(),igual=y=>casa(y,{pc,a,env});
-  if(D&&!S.L.some(y=>!y.fim&&igual(y))){const p=[...pend].find(i=>real.some(y=>y.id===i&&igual(y))),id=p||'v'+pc+Date.now();if(!p){virt.push({id,em:Date.now(),pc,cli:x.cli,zona:'',zonas:[],ag:'',veic:'VTR',a,env,saiu:null,che:null,fim:null,tent:n,st:'and',motivo:'',cen:false});pend.add(id)}await mais([id],4700)}else await dorme(5e3)})}
+  if(D&&!S.L.some(y=>!y.fim&&igual(y))){const p=[...pend].find(i=>real.some(y=>y.id===i&&igual(y))),id=p||'v'+pc+Date.now();if(!p){virt.push({id,em:Date.now(),sd0:(S.sd[pc]||0)-(Date.now()-(sdEm[pc]||0)<40e3?1:0),pc,cli:x.cli,zona:'',zonas:[],ag:'',veic:'VTR',a,env,saiu:null,che:null,fim:null,tent:n,st:'and',motivo:'',cen:false});pend.add(id)}await mais([id],4700)}else await dorme(5e3)})}
 /* o envio aconteceu pouco antes de a página abrir: entra na conta sem cena */
-function jaFoi(x){if(Date.now()-x.envio>300e3)return;const a=(x.ini-zero)/1000;if([...real,...virt].some(y=>y.pc===x.pc&&Math.abs(y.a-a)<=900))return;virt.push({id:'v'+x.pc+x.ini,em:x.envio,pc:x.pc,cli:x.cli,zona:'',zonas:[],ag:'',veic:'VTR',a,env:(x.envio-zero)/1000,saiu:null,che:null,fim:null,tent:x.tent||0,st:'and',motivo:'',cen:false});junta();pinta()}
+function jaFoi(x){if(Date.now()-x.envio>300e3)return;const a=(x.ini-zero)/1000;if(S.sd[x.pc]||[...real,...virt].some(y=>y.pc===x.pc&&Math.abs(y.a-a)<=900))return;virt.push({id:'v'+x.pc+x.ini,em:x.envio,pc:x.pc,cli:x.cli,zona:'',zonas:[],ag:'',veic:'VTR',a,env:(x.envio-zero)/1000,saiu:null,che:null,fim:null,tent:x.tent||0,st:'and',motivo:'',cen:false});junta();pinta()}
 function cancelou(x){poe(async()=>{S.al={tipo:'cancelado',pc:x.pc,cli:x.cli,ini:0};if(!x.envio)nota('não precisou deslocar','bom');pinta();await dorme(6e3);nota()})}
 
 /* ---------- previsão do tempo (Open-Meteo, sem chave); se falhar, fica a última ---------- */
