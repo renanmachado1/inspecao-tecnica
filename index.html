@@ -92,7 +92,7 @@ h1{font-size:41px;font-weight:700;line-height:50px;letter-spacing:-.015em;white-
 .ruim{background:var(--tfora)!important;--f:var(--fora)}.bem{background:var(--tbom)!important;--f:var(--bom)}.amarelo{background:var(--tamar)!important;--f:var(--amar)}.alerta{background:var(--tperto)!important;--f:var(--perto)}
 #faixa li::after{content:"";position:absolute;inset:0;background:var(--f,var(--azul));opacity:0}
 .nb{font-size:76px;font-weight:700;letter-spacing:-.04em;line-height:62px;height:62px;display:flex;align-items:baseline;justify-content:center;transition:color .6s}.ruim .nb{color:var(--fora)}.bem .nb{color:var(--bom)}.amarelo .nb{color:var(--ouro)}
-.nb small{font-size:27px;line-height:1;font-weight:600;letter-spacing:0;color:var(--mut);margin-left:11px}.nb small:empty{display:none}.nb small.ate{margin:0 11px 0 0}.semeta small{display:none}#f1u{font-size:24px;letter-spacing:-.01em}
+.nb small{font-size:27px;line-height:1;font-weight:600;letter-spacing:0;color:var(--mut);margin-left:11px}.nb small:empty{display:none}.nb small.ate{margin:0 11px 0 0}.semeta small{display:none}#f1u .cx{margin-right:7px}#f1u{font-size:24px;letter-spacing:-.01em}
 #faixa p{font-size:23px;font-weight:500;line-height:28px;color:var(--ink)}
 
 /* ---------- direita ---------- */
@@ -230,7 +230,7 @@ section.some{height:0!important;margin-top:0!important;opacity:0;border-color:tr
 <script>
 {
 /* a versão aparece no canto de baixo, à direita: subir a cada publicação */
-const VERSAO='2.3';
+const VERSAO='2.4';
 /* preenchido pelo montar-tela-2.js: endereço do banco, posição da cidade e a base por hora (cifrada com a chave do link) */
 const TELA={"url":"https://hflumcroobqohvkudyyp.supabase.co","key":"sb_publishable_vv5gU2w-V47myuMFBLc2FQ__KsMukOd","rpc":"painel_ler","lat":-29.7547,"lon":-57.0881,"metas":{"2027-01":850},"base":"7gGXEJNlQo6haabv2qmYVLd4cHNWUd8isn3Bv9b81nHNovvYoCRvchri5BGQp5qFdyMzoliHLJGzfO/WQkCdio9CqekiCXsvpn/P41jG1k4t4+5DpdfMKfmtIgImQ77ccUjERLcwTkE3hkvlvVEnJHjuZNPv57Zp/sUbqyIzzw5EGOXltL7gL+5g+70X8tmffUoUIb3AmHDiPIuApcfLue2EBnvNUW5T/iL9DTiiq4J5pJX236vZf6E1r5to12s4aAZqJZLrBmKMl1skzeGarjKo8b56eIWlMYTPAdsJaXh3/TGXZKsXOuURyt33zYE9OAq8iSdm47BWiqzMW3rvJXV49cEH0UqQdj1UxtbblF5Zbwbd+BQ0pgVS0rMuZKWsTBDD/BDFjHez8xXnnkqg/2/qrzpaUN/Q6Ual3V/9uQet1YJZ3naFdMhndp+3YM4tVbrmZfpnpMI="};
 const LIMITE=8; /* minutos sem leitura nova para avisar "parado" */
@@ -401,8 +401,8 @@ function pinta(){if(!D)return;S.t=relogio();
   const f3=[S.x?`${S.x} sem detalhe`:ult?`Último ${quando(ult.a)}`:n?'Contando desde as 7h':'Nenhum desde as 7h','var(--mut)'],pm=passou(n),resta=meta===0&&!n?S.meta-S.soma:null,f2=NORMAL?[`Normal até agora: ${Math.round(esp)}`,'var(--mut)']:f3;$('#tarja').hidden=!pm;frases=pm?[['',''],['',''],['','']]:S.meta==null?[f2,f3,f2]:[resta!=null?[resta?`${resta>1?'Restam':'Resta'} ${resta} até a meta do mês`:'Chegou na meta do mês','var(--perto)']:[diz(falta),`var(--${est})`],f2,f3];
   if($('#frase')._st!==frases[0][0]){$('#frase')._st=frases[0][0];fr=0;ocio=0}gira($('#frase'),...(S.nota||frases[fr]));{const sf=!!pm&&!S.nota;$('#dia').classList.toggle('sf',sf);st.setProperty('--hb',sf&&!estreito?'140px':'96px')}
   /* os outros números em destaque */
-  const viu=(id,v,c)=>{const e=$(id),li=e.closest('li');li.className=c;if(rola(e,v))destaca(li)},ruim=sem+cen,nd=!L.length&&S.x;
-  viu('#f1',nd?'—':ruim,ruim?(sem?'ruim':'amarelo'):nd?'':'bem');tx($('#f1u'),sem&&cen?`${cen} da central`:'',false);tx($('#f1c'),cen&&!sem?(cen>1?'Fechados':'Fechado')+' pela central':'Sem comprovação',false);
+  const viu=(id,v,c)=>{const e=$(id),li=e.closest('li');li.className=c;if(rola(e,v))destaca(li)},nd=!L.length&&S.x;
+  viu('#f1',nd?'—':sem||cen,sem?'ruim':cen?'amarelo':nd?'':'bem');tx($('#f1u'),sem&&cen?`<i class="cx cz"></i>${cen} central`:'',false);tx($('#f1c'),cen&&!sem?(cen>1?'Fechados':'Fechado')+' pela central':'Sem comprovação',false);
   viu('#f2',bc.length||!n?sc:'—',sc?'ruim':bc.length||!n?'bem':'');tx($('#f2u'),bc.length?`de ${bc.length}`:'',false);viu('#f3',med??'—','');tx($('#f3u'),med==null?'':'min',false);viu('#f4',pm||(meta??'—'),pm?'ruim':'');$('#f4').parentNode.classList.toggle('semeta',meta==null);$('#faixa').classList.toggle('passou',!!pm);tx($('#f4c'),pm?(pm>1?'Deslocamentos':'Deslocamento')+' fora da meta':'Meta revisada',false);
   /* mês: a meta é até quanto pode ir */
   const PREV=D.mes.previsao||0,META=S.meta,MD=META==null?null:META/S.dias,soma=S.soma+n,tp=Math.max(PREV,META||0,soma,1),V=[...S.V,n],T2=Math.max(...V.map(v=>v||0),MD||0,1),mx=V.indexOf(Math.max(...V.map(v=>v??-1))),fc=S.V.filter(v=>v!=null),md=a=>a.reduce((x,y)=>x+y,0)/a.length,k=Math.min(7,Math.floor(fc.length/2)),tr=k>=3?Math.round((md(fc.slice(-k))/md(fc.slice(-2*k,-k))-1)*100):null;
